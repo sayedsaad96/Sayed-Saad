@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "dart-add-unit-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "3679f62a634142d81a9f5754eae20356d5fc471e5957e35e18239801bf7a471c",
+      "installMode": "copy",
+      "skillPath": "skills/dart-add-unit-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "dart-run-static-analysis": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "fa93216b2e985fe86cffbc7f9734361205cbe6c7c8d46b21a87beea19bea2066",
+      "installMode": "copy",
+      "skillPath": "skills/dart-run-static-analysis/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "dart-use-pattern-matching": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "fb67dadde323a96488ea59d2a4820d9f57abae2f46ed57b1f2815c411c14a5e3",
+      "installMode": "copy",
+      "skillPath": "skills/dart-use-pattern-matching/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-setup-declarative-routing": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "566264ee0f746a8b4d571a0dec69d3d3f09c246591a3393d1fb67783661465bf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-setup-declarative-routing/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-setup-localization": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "4b4214e30accca0601e7f1d929a44caaa126fe9440d80463198e6ab10e23cdc7",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-setup-localization/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-use-http-package": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "a9271fff9ed45b37f908ed57acb5e68012f97d887771b6a5efe088649a1d5ec3",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-use-http-package/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

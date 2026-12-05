@@ -1,0 +1,80 @@
+# Verification Record — `sayed_saad_portfolio`
+
+**Date:** 2026-12-04, updated 2026-12-05  
+**Project:** `d:\Flutter\sayed_saad_portfolio`  
+**Plan of Record:** [PLAN.md](PLAN.md)  
+**Progress Log:** [PROGRESS.md](PROGRESS.md)
+
+## 1. Static Analysis & Automated Tests
+
+Ran after all source, asset, router, and shell edits:
+
+```powershell
+dart analyze
+# -> Analyzing sayed_saad_portfolio...
+# -> No issues found! (exit code 0)
+
+flutter test --no-pub
+# -> 00:16 +33: All tests passed! (exit code 0)
+```
+
+### Automated Test Coverage (33 passing test cases across 11 files)
+
+| File | Verified Behaviour |
+|---|---|
+| [tokens_test.dart](test/unit/tokens_test.dart) | WCAG AA contrast (`>= 4.5:1`) for all palette pairs (`forest`, `forestDeep`, `forestElevated`, `limestone`, `limestoneCard`, `limestoneDeep`, `sand`, `nile`, error/success on light & dark) |
+| [site_config_test.dart](test/unit/site_config_test.dart) | `--dart-define` defaults, empty-string channel hiding, HTTPS URL / email / digit-only WhatsApp parsing, canonical URI derivation, debug assertions on malformed inputs |
+| [locale_controller_test.dart](test/unit/locale_controller_test.dart) | Initial locale precedence (persisted choice → browser Arabic on `auto` → EN fallback), toggle persistence |
+| [content_and_l10n_test.dart](test/unit/content_and_l10n_test.dart) | Full EN/AR ARB key parity and non-empty strings, unique project slugs, HTTPS links, existing WebP assets (`14` project screens + `heroTaliaScreenshotAsset`), wording guard (no fabricated results or forbidden phrasing), published Google Play link requirements |
+| [contact_controller_test.dart](test/unit/contact_controller_test.dart) | Validation error codes, short-circuit when `CONTACT_ENDPOINT_URL` is empty or honeypot is non-empty, `2xx` success / error / reset state transitions with fake repository |
+| [build_web_test.dart](test/unit/build_web_test.dart) | `processBuiltIndexHtml` canonical/OG/JSON-LD URL injection when `--site-url` is supplied and placeholder removal when unset |
+| [app_router_test.dart](test/unit/app_router_test.dart) | Browser URL → router location round-trip keeps paths and fragments (`/`, `/work`, `/work/talia-quran#overview`, `/#contact`, absolute URLs) and normalises empty paths/fragments to `/` |
+| [a11y_and_motion_test.dart](test/widget/a11y_and_motion_test.dart) | First `Tab` targets Skip link, phone-width header hides the inline locale switch and keeps it in the compact menu, compact nav overlay closes on `Escape`, `HeroReveal` & `ScrollReveal` omit `Transform`/`Opacity` wrappers under `MediaQuery(disableAnimations: true)` |
+| [contact_form_widget_test.dart](test/widget/contact_form_widget_test.dart) | Disabled-by-default notice with copyable email fallback (`0` repo calls on tap), enabled empty-field validation, error banner + retry + `2xx` success flow with fake repository |
+| [navigation_and_pages_test.dart](test/widget/navigation_and_pages_test.dart) | Service action selects `InquiryProjectType.business` and scrolls smoothly to `#contact`, cold-load `initialLocation: '/#contact'` lands on the contact section, `/work` index, `/work/talia-quran`, unknown slug, and `/totally-missing-route` 404 render cleanly |
+| [responsive_locales_test.dart](test/widget/responsive_locales_test.dart) | Overflow-free rendering across EN LTR & AR RTL at `390×844`, `768×1024`, `1024×900`, `1440×900` (`1.0×`), and `200%` text scale (`2.0×`) at `390×844` and `1440×900` |
+
+## 2. Release Web Build
+
+```powershell
+flutter build web --release --no-pub --no-wasm-dry-run
+# -> √ Built build\web
+
+dart run tool/build_web.dart --skip-build --no-pub
+# -> Finalized build/web\index.html and wrote build/web\404.html (no SITE_URL set).
+```
+
+## 3. Chromium Browser QA (`build/web`)
+
+Tested rendered output in Chromium via Antigravity's `browser` subagent against `build/web` served locally over HTTP (`http://127.0.0.1:8742` with `Cache-Control: no-store`; temporary server stopped after verification):
+
+- **Design, motion & responsive viewports:** Verified EN LTR and AR RTL at `1440×900` (Hero atmospheric studio backdrop + staggered `HeroReveal` + Talia 3D frame, flagship `FeaturedTaliaPlate` + horizontal shelf + dots, asymmetric `SpreadProjectPlate`s, 2×2 Services & Expertise Bento grids, `01`–`04` Process cards, elevated `limestoneCard` Inquiry sheet & Contact channels, Footer), `768×1024`, and `390×844`.
+- **RTL web semantics alignment:** Initial Chromium inspection found `flt-semantics-host` bounding boxes shifted right when `<html dir="rtl">` was active; fixed in [web/index.html](web/index.html#L90-L92) (`flutter-view, flt-glass-pane, flt-semantics-host { direction: ltr !important; }`) and re-verified clean aligned header/link semantic bounds in Arabic RTL at `768×1024` and `1440×900`.
+- **Selection & hit-testing:** Initial QA found global `SelectionArea` could occlude footer/button pointer clicks on Flutter Web; moved `SelectionArea` strictly around prose blocks in [about_section.dart](lib/features/home/sections/about_section.dart#L65-L83) and [project_page.dart](lib/features/work/project_page.dart#L99-L123) and re-verified clean footer/action clicks.
+- **Router metadata & client-side history (`_RouteMetaSync`):**
+  - Fresh `/work` (EN `1440×900`): `document.title` = `"All Projects — Sayed Saad"`, `<html lang="en" dir="ltr">`.
+  - Click `Overview` on Talia Quran (client-side `context.push`, no reload): `pathname` = `"/work/talia-quran"`, `document.title` = `"Talia Quran — Sayed Saad"`.
+  - Browser `Back` (no reload): `pathname` = `"/work"`, `document.title` = `"All Projects — Sayed Saad"`.
+  - Switch to `AR` on `/work`: `<html lang="ar" dir="rtl">`, `document.title` = `"جميع الأعمال — سيد سعد"`; click `نظرة عامة` (no reload): `pathname` = `"/work/talia-quran"`, `document.title` = `"تالية القرآن — سيد سعد"`.
+- **Runtime errors & network status:** `0` console errors, `0` uncaught page errors, `0` failed requests (`status >= 400` or `0`) across `43` navigation requests and `50` fresh-reload requests.
+
+## 4. Follow-up QA — 2026-12-05
+
+A second Chromium pass over the release build at `390×844`, `800×1000`, `1024×900`, and desktop width found four layout/deep-link defects. All were fixed and re-verified:
+
+1. **Cold-load fragment deep links were dropped.** The router was always created with `initialLocation: '/'`, so opening or refreshing `/#contact`, `/#services`, etc. lost the fragment. It now derives the start location from the browser URL via `initialLocationFrom(Uri.base)` (path + fragment) on web only. Verified by cold-opening `/#contact` and `/#services`; covered by `app_router_test.dart` and a new widget test in `navigation_and_pages_test.dart`.
+2. **Phone header truncated the wordmark to “Say…”.** The inline locale switch consumed the row at 390 px. It is now hidden below `480 × textScale` (scale clamped to 1.3×) and stays available inside the compact menu, the existing locale path on phones. Verified in EN and AR; `a11y_and_motion_test.dart` asserts the switch is absent from the header and present in the menu.
+3. **Services rows split `development` mid-word at 700–899 px.** Rows now stack below 900 px instead of only at the compact tier, keeping titles on whole words; the two-column row at 1024 px still wraps `Mobile development` at the word boundary. Verified at 800 and 1024 px in EN and AR.
+4. **Contact email split mid-word in narrow columns.** The address is now wrapped in `FittedBox(scaleDown)` so it shrinks instead of breaking, and the two-column contact layout only starts at 900 px. Verified as a single line at 390 px (LTR and RTL) and 1024 px.
+
+Re-verification on the rebuilt release bundle: `dart analyze` clean; `flutter test --no-pub` `+33`; live pass at 390, 800, 1024 px and desktop covering EN/AR locale state, header, compact menu, services, expertise, process, contact (disabled-form notice, copy email, direct channels), footer copyright and back-to-top control, `/work`, `/work/talia-quran`, unknown-slug 404 (`noindex, nofollow`), and cold `/#services`. Zero console errors and zero failed requests; iframe documents reported `scrollWidth == clientWidth` at 390 px and 800 px.
+
+## 5. Explicitly Not Verified
+
+The following items remain unverified in this workspace and require real-environment follow-up when ready to deploy:
+
+1. **Physical Mobile / Tablet Hardware:** Testing ran on desktop Chromium emulated viewports (`390×844`, `768×1024`, `1440×900`), not on physical Android Chrome or iOS Safari hardware (real touch inertia, OS keyboard resize, notch safe areas, or mobile GPU frame timing).
+2. **Live Contact Backend Submission:** `CONTACT_ENDPOINT_URL` is unset by default, so real HTTPS `POST` + server CORS behavior against a live form endpoint was not exercised (verified only via `_FakeContactRepository` / `_WidgetFakeContactRepo`).
+3. **Screen Reader Speech Output:** DOM roles, labels, and bounding boxes were checked in Chromium, not walked end-to-end with VoiceOver, NVDA, or TalkBack audio announcements.
+4. **Live Production Domain Canonical / OG Tags:** Built without `--site-url`; live social card scrapers and canonical `<link>` tags require passing `--site-url=https://...` and `--contact-endpoint=https://...` at deploy time.
+5. **Crawler Canvas Extraction:** Non-JS search crawlers read only the static fallback in [web/index.html](web/index.html); server-side prerendering is out of scope.

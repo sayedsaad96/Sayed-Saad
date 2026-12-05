@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06120E">
+  <meta name="description" content="Personal portfolio of Sayed Saad, Cairo-based Flutter developer and digital product builder shipping bilingual Arabic and English mobile, desktop, and web software.">
+
+  <!-- __CANONICAL_META__ -->
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sayed Saad — Flutter Developer &amp; Digital Product Builder">
+  <meta property="og:description" content="Independent Flutter developer in Cairo crafting bilingual Arabic &amp; English apps, offline-first systems, and focused digital products.">
+  <!-- __OG_URL_META__ -->
+  <!-- __OG_IMAGE_META__ -->
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sayed Saad — Flutter Developer &amp; Digital Product Builder">
+  <meta name="twitter:description" content="Independent Flutter developer in Cairo crafting bilingual Arabic &amp; English apps, offline-first systems, and focused digital products.">
+  <!-- __TWITTER_IMAGE_META__ -->
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "name": "Sayed Saad",
+        "alternateName": "سيد سعد",
+        "jobTitle": "Flutter Developer & Digital Product Builder",
+        "email": "mailto:elsayed.saad2014@feps.edu.eg",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Cairo",
+          "addressCountry": "EG"
+        },
+        "sameAs": [
+          "https://github.com/sayedsaad96/",
+          "https://linkedin.com/in/sayed-saad-173642365",
+          "https://play.google.com/store/apps/developer?id=El-Sayed+Saad"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "name": "Sayed Saad",
+        "inLanguage": ["en", "ar"]__JSON_LD_URL__
+      }
+    ]
+  }
+  </script>
+
+  <!-- iOS / Web App -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sayed Saad">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>Sayed Saad — Flutter Developer &amp; Digital Product Builder</title>
+
+  <style>
+    /* The loader is set on the same night canvas the app opens on, so the
+       handoff to the first Flutter frame is seamless. */
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("assets/assets/fonts/BricolageGrotesque/BricolageGrotesque-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --night: #06120E;
+      --night-deep: #040C09;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.20);
+      --text: #F4F3EC;
+      --text-secondary: #B8C7C0;
+      --nile-light: #8AD1D0;
+      --sand: #CDBFA3;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--night);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Keep Flutter Web surface and semantics overlay in LTR pixel space even
+       when <html dir="rtl"> mirrors document language semantics. */
+    flutter-view, flt-glass-pane, flt-semantics-host {
+      direction: ltr !important;
+    }
+
+    #portfolio-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+      background-color: var(--night-deep);
+      background-image:
+        radial-gradient(58% 46% at 74% 16%, rgba(138, 209, 208, 0.16), transparent 70%),
+        radial-gradient(50% 44% at 16% 86%, rgba(205, 191, 163, 0.09), transparent 70%);
+      color: var(--text);
+      transition: opacity 260ms ease-out;
+    }
+
+    #portfolio-loader.is-ready {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* The studio mark: a solid square behind an outlined one. */
+    .loader-mark-shape {
+      position: relative;
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+    }
+
+    .loader-square {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+    }
+
+    .loader-square-solid {
+      top: 0;
+      left: 0;
+      background: var(--sand);
+    }
+
+    .loader-square-outline {
+      right: 0;
+      bottom: 0;
+      background: var(--night-deep);
+      border: 2px solid var(--nile-light);
+      animation: loader-mark 1.8s ease-in-out infinite;
+    }
+
+    .loader-word {
+      font-family: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .loader-bar {
+      width: 144px;
+      height: 2px;
+      background: var(--line-strong);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .loader-bar::after {
+      content: "";
+      display: block;
+      width: 48px;
+      height: 100%;
+      background: var(--nile-light);
+      animation: loader-slide 1.1s ease-in-out infinite;
+    }
+
+    @keyframes loader-mark {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(2px, 2px); }
+    }
+
+    @keyframes loader-slide {
+      0% { transform: translateX(-48px); }
+      100% { transform: translateX(144px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #portfolio-loader {
+        transition: none;
+      }
+      .loader-square-outline {
+        animation: none;
+      }
+      .loader-bar::after {
+        animation: none;
+        width: 100%;
+      }
+    }
+
+    #static-seo-fallback {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 24px;
+      line-height: 1.65;
+    }
+
+    #static-seo-fallback a {
+      color: var(--nile-light);
+    }
+
+    #static-seo-fallback h1,
+    #static-seo-fallback h2 {
+      color: var(--text);
+    }
+
+    #static-seo-fallback p,
+    #static-seo-fallback li {
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div id="portfolio-loader" aria-hidden="true">
+    <div class="loader-mark">
+      <span class="loader-mark-shape">
+        <span class="loader-square loader-square-solid"></span>
+        <span class="loader-square loader-square-outline"></span>
+      </span>
+      <span class="loader-word">Sayed Saad</span>
+    </div>
+    <div class="loader-bar"></div>
+  </div>
+
+  <main id="static-seo-fallback">
+    <h1>Sayed Saad — Flutter Developer &amp; Digital Product Builder</h1>
+    <p>
+      Cairo-based independent Flutter developer building bilingual Arabic and English applications,
+      offline-first systems, and focused digital products across mobile, desktop, and web.
+    </p>
+    <h2>Published on Google Play &amp; Active Projects</h2>
+    <ul>
+      <li>
+        <a href="https://play.google.com/store/apps/details?id=com.talia.quran">Talia Quran (تالية القرآن)</a>
+        — Offline-first Quran reading, memorization, audio recitation, khatmah tracking, and kids path.
+      </li>
+      <li>
+        <a href="https://play.google.com/store/apps/details?id=com.soukiie.annex_group">Annex Group</a>
+        — Sales order, quotation, return, and Arabic RTL PDF invoicing app for textile operations.
+      </li>
+      <li>
+        <a href="https://play.google.com/store/apps/details?id=com.soukiie.taskloom">TaskLoom</a>
+        — Daily task management with due dates and completion filtering.
+      </li>
+      <li>
+        <a href="https://play.google.com/store/apps/details?id=com.soukiie.talentedin">TalentedIn</a>
+        — Early Flutter and Firebase social platform for creative talent (2020).
+      </li>
+      <li>
+        <a href="https://github.com/sayedsaad96/mini_business_os">Mini Business OS</a> (In development)
+        — Arabic-first retail operations system for Windows and Android backed by local SQLite.
+      </li>
+    </ul>
+    <h2>Contact &amp; Profiles</h2>
+    <ul>
+      <li>Email: <a href="mailto:elsayed.saad2014@feps.edu.eg">elsayed.saad2014@feps.edu.eg</a></li>
+      <li>GitHub: <a href="https://github.com/sayedsaad96/">github.com/sayedsaad96</a></li>
+      <li>LinkedIn: <a href="https://linkedin.com/in/sayed-saad-173642365">linkedin.com/in/sayed-saad-173642365</a></li>
+      <li>Google Play: <a href="https://play.google.com/store/apps/developer?id=El-Sayed+Saad">Developer Page</a></li>
+    </ul>
+  </main>
+
+  <noscript>
+    <style>#portfolio-loader { display: none; }</style>
+  </noscript>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('portfolio-loader');
+      var fallback = document.getElementById('static-seo-fallback');
+      if (fallback) {
+        fallback.remove();
+      }
+      if (loader) {
+        loader.classList.add('is-ready');
+        setTimeout(function () { loader.remove(); }, 260);
+      }
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
