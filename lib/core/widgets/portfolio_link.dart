@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
@@ -183,7 +187,7 @@ class _PortfolioButtonState extends State<PortfolioButton> {
 /// Text link supporting in-app actions and real `<a href>` tags. The underline
 /// spans the label and grows from the reading-start edge; `pill` turns the
 /// link into a navigation chip with a soft highlight instead.
-class PortfolioTextLink extends StatefulWidget {
+class PortfolioTextLink extends ConsumerStatefulWidget {
   const PortfolioTextLink({
     super.key,
     required this.label,
@@ -216,10 +220,10 @@ class PortfolioTextLink extends StatefulWidget {
   final Widget? leading;
 
   @override
-  State<PortfolioTextLink> createState() => _PortfolioTextLinkState();
+  ConsumerState<PortfolioTextLink> createState() => _PortfolioTextLinkState();
 }
 
-class _PortfolioTextLinkState extends State<PortfolioTextLink> {
+class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
   bool _hovered = false;
   bool _focused = false;
 
@@ -377,7 +381,20 @@ class _PortfolioTextLinkState extends State<PortfolioTextLink> {
       return Link(
         uri: widget.externalUri,
         target: LinkTarget.blank,
-        builder: (context, followLink) => _buildContent(context, followLink),
+        builder: (context, followLink) => _buildContent(context, () {
+          ref
+              .read(analyticsProvider)
+              .track(
+                'external_link_click',
+                locale: Localizations.localeOf(context).languageCode,
+                properties: <String, Object?>{
+                  'url': widget.externalUri.toString(),
+                  'label': widget.label,
+                },
+              );
+          final follow = followLink;
+          if (follow != null) unawaited(follow());
+        }),
       );
     }
     return _buildContent(context, widget.onTap);

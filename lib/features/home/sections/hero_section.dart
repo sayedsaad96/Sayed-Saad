@@ -67,7 +67,7 @@ class HeroSection extends ConsumerWidget {
 
     return SectionShell(
       surface: SectionSurface.stage,
-      topPadding: Spacing.xxxl + 8,
+      topPadding: Spacing.xxxl,
       bottomPadding: 0,
       bleed: _StackTicker(items: talia.stack),
       child: LayoutBuilder(
@@ -118,6 +118,7 @@ class HeroSection extends ConsumerWidget {
               child: Text(
                 isArabic ? secondaryHeadlineEn : secondaryHeadlineAr,
                 textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
+                textAlign: isArabic ? TextAlign.right : TextAlign.left,
                 style: oppositeType.lead20.copyWith(
                   color: colors.nileLight,
                   fontWeight: FontWeight.w500,
@@ -126,8 +127,34 @@ class HeroSection extends ConsumerWidget {
             ),
           );
 
-          final lead = HeroReveal(
+          final brandStatement = HeroReveal(
             delay: _beat * 3,
+            offsetY: 16,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 18,
+                  height: 1,
+                  color: colors.sand.withValues(alpha: 0.85),
+                ),
+                const SizedBox(width: Spacing.sm),
+                Flexible(
+                  child: Text(
+                    l10n.heroBrandStatement,
+                    style: type.label14.copyWith(
+                      color: colors.sand,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+
+          final lead = HeroReveal(
+            delay: _beat * 4,
             offsetY: 24,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
@@ -139,7 +166,7 @@ class HeroSection extends ConsumerWidget {
           );
 
           final actions = HeroReveal(
-            delay: _beat * 4,
+            delay: _beat * 5,
             offsetY: 20,
             child: Wrap(
               spacing: Spacing.md,
@@ -164,7 +191,7 @@ class HeroSection extends ConsumerWidget {
           );
 
           final proof = HeroReveal(
-            delay: _beat * 5,
+            delay: _beat * 6,
             offsetY: 16,
             child: Wrap(
               spacing: Spacing.lg,
@@ -206,13 +233,15 @@ class HeroSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               eyebrow,
-              const SizedBox(height: Spacing.lg + 4),
+              const SizedBox(height: Spacing.lg),
               headline,
               const SizedBox(height: Spacing.md),
               echo,
-              const SizedBox(height: Spacing.lg + 4),
+              const SizedBox(height: Spacing.lg),
+              brandStatement,
+              const SizedBox(height: Spacing.md),
               lead,
-              const SizedBox(height: Spacing.xl + 8),
+              const SizedBox(height: Spacing.xl),
               actions,
               const SizedBox(height: Spacing.xl),
               proof,

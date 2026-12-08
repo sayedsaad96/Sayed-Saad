@@ -73,3 +73,16 @@ All public facts come strictly from verified repositories and Google Play listin
 - `flutter build web --release --no-pub --no-wasm-dry-run` + `dart run tool/build_web.dart --skip-build --no-pub` -> succeeded.
 - Live Chromium QA: EN/AR, all routes, 404 `noindex, nofollow`, cold fragment deep links, footer, and disabled contact form; zero console errors and zero failed requests.
 - Verification details and explicit unverified scope updated in [VERIFICATION.md](VERIFICATION.md).
+
+### Stage 10: V2 Conversion & Credibility Refinement (2026-12-08)
+- Started from clean `main` (`045dfe0`) on branch `feat/portfolio-v2-refinement`; baseline analyze clean, 43 tests passing, release build successful.
+- **Hero:** eyebrow now "Independent Flutter Developer · Cairo"; added the brand statement "Developer mindset. Business perspective."; lead reframed to "I build digital products that solve real business problems…"; primary CTA "Let's Build Your Project", secondary "Explore My Work"; header keeps the shorter "Start a project". Display size at expanded width reduced from 96 to 84 px and vertical rhythm tightened so the primary action sits above the 900 px fold and the headline wraps on whole phrases.
+- **Case studies:** `Project` now carries `problem`, `targetUsers`, `objectives`, `engineeringDecisions`, and an optional verified `outcome`. All five projects populated in English and Arabic; the case-study page renders the new sections, a verified-outcome panel, and a contextual closing CTA back to contact.
+- **Services:** expanded from four to six — mobile, web, MVP, business systems, cross-platform delivery, and offline-first backends/sync — each with deliverable and audience copy.
+- **About/contact:** brand statement repeated in About; contact gains a trust note ("your message goes directly to me") and a three-step "What happens next" list.
+- **Analytics:** new `AnalyticsService` with a no-op sink by default; `ANALYTICS_ENDPOINT_URL` enables one JSON POST per event (page views, CTA clicks, form status, external links, language change) with no cookies, form contents, or personal data. Wired through router, hero, services, case studies, contact controller, locale controller, and external links.
+- **SEO/static shell:** build tool now emits `robots.txt` and `sitemap.xml` (home, `/work`, every case study) and writes `404.html` with `noindex, follow` and no canonical; added `og:site_name`, `og:locale`/alternate, `og:image:alt`, `twitter:image:alt`, and an Arabic semantic section to `web/index.html`.
+- **CI:** CI now checks formatting, runs analyze with `--fatal-infos --fatal-warnings`, tests, and builds with the real Pages base path and site URL; Pages deployment runs analyze and tests before building.
+- **Tests:** added `analytics_test.dart`, extended config/content/build-tool coverage, and asserted the six-service catalog. `flutter analyze` clean; `flutter test --no-pub` -> all 48 tests passed.
+- Release build with `--base-href=/Sayed-Saad/ --site-url=https://sayedsaad96.github.io/Sayed-Saad` succeeded and emitted `robots.txt`, `sitemap.xml`, and the noindex `404.html`.
+- Browser QA: EN and AR screenshots at 1440×900, 768×1024, and 390×844; hero CTA above the fold, RTL layout, and subpath asset loading verified. Details in [VERIFICATION.md](VERIFICATION.md).

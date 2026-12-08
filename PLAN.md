@@ -193,6 +193,7 @@ Compile-time defines only. They ship inside the JS bundle, so no secrets go in t
 | `LINKEDIN_URL`, `GITHUB_URL` | Verified profiles | Hidden |
 | `GOOGLE_PLAY_URL` | Your developer page | Hidden |
 | `CV_URL` | none | Hidden |
+| `ANALYTICS_ENDPOINT_URL` | none | Analytics disabled; no network requests |
 | `DEFAULT_LOCALE` | `auto` | — |
 
 Invalid values (non-HTTPS endpoint, malformed number) fail fast in debug and are disabled in release.
@@ -241,10 +242,11 @@ Invalid values (non-HTTPS endpoint, malformed number) fail fast in debug and are
 7. Tests, then `flutter analyze`, `flutter test`, `flutter build web --release`.
 8. Browser QA and fixes, then `VERIFICATION.md` with real outputs and an explicit "not verified" list (real devices, live endpoint submission unless you provide one, physical-device performance).
 9. **Nile Noir redesign (done 2026-12-05).** Dark night canvas, display type up to 96 px, a motion system with timer-free reveals and gated ambient loops, a floating header above every route, and redesigned sections and pages. Architecture, routes, copy, accessibility rules and tests are unchanged; evidence in `PROGRESS.md` and `VERIFICATION.md`.
+10. **V2 conversion and credibility refinement (2026-12-08).** Sharper hero positioning and primary CTA, brand statement, six service areas, deeper case studies (problem, audience, objectives, engineering decisions, verified outcome, contextual CTA), contact trust and next-step copy, optional privacy-conscious analytics, generated `robots.txt` / `sitemap.xml` / noindex 404, Arabic static fallback, and CI verification gates before deployment. No invented results or client claims.
 
 ## Out of scope
 
-Deployment, CMS, backend or auth, prerendering, analytics, and installing new skills. Superpowers is not installed here, so its discipline is kept (direction before code, one stage at a time, honest verification) without claiming it ran.
+Deployment, CMS, backend or auth, prerendering, third-party analytics scripts, and installing new skills. Analytics is limited to the optional first-party endpoint in §5 (off by default, no cookies or personal data). Superpowers is not installed here, so its discipline is kept (direction before code, one stage at a time, honest verification) without claiming it ran.
 
 ## Appendix A: sources consulted (2026-12-04)
 

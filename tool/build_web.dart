@@ -1,5 +1,17 @@
 import 'dart:io';
 
+/// Case-study routes included in `sitemap.xml`. Kept here because the build
+/// tool runs on the standalone Dart VM and cannot import Flutter data files;
+/// `test/unit/build_web_test.dart` keeps this list in sync with the project
+/// catalog.
+const List<String> portfolioProjectSlugs = <String>[
+  'talia-quran',
+  'annex-group',
+  'taskloom',
+  'talentedin',
+  'mini-business-os',
+];
+
 /// Builds the release web bundle and injects optional canonical/Open Graph URLs
 /// plus a `404.html` SPA fallback copy for static hosts without rewrites.
 Future<void> main(List<String> args) async {
@@ -50,10 +62,30 @@ Future<void> main(List<String> args) async {
   final notFoundFile = File(
     '${outputDir.path}${Platform.pathSeparator}404.html',
   );
-  notFoundFile.writeAsStringSync(updatedHtml);
+  notFoundFile.writeAsStringSync(buildNotFoundHtml(updatedHtml));
+
+  final robotsFile = File(
+    '${outputDir.path}${Platform.pathSeparator}robots.txt',
+  );
+  robotsFile.writeAsStringSync(buildRobotsTxt(siteUrl: options.siteUrl));
+
+  final sitemapFile = File(
+    '${outputDir.path}${Platform.pathSeparator}sitemap.xml',
+  );
+  final sitemap = buildSitemapXml(
+    siteUrl: options.siteUrl,
+    projectSlugs: portfolioProjectSlugs,
+  );
+  if (sitemap.isEmpty) {
+    if (sitemapFile.existsSync()) sitemapFile.deleteSync();
+  } else {
+    sitemapFile.writeAsStringSync(sitemap);
+  }
 
   stdout.writeln(
-    'Finalized ${indexFile.path} and wrote ${notFoundFile.path}'
+    'Finalized ${indexFile.path}, wrote ${notFoundFile.path}, '
+    '${robotsFile.path}'
+    '${sitemap.isEmpty ? '' : ' and ${sitemapFile.path}'}'
     '${options.siteUrl == null ? ' (no SITE_URL set)' : ' for ${options.siteUrl}'}.',
   );
 }
@@ -83,13 +115,81 @@ String processBuiltIndexHtml(String html, {String? siteUrl}) {
         '<!-- __OG_IMAGE_META__ -->',
         '<meta property="og:image" content="$ogImageUrl">\n'
             '  <meta property="og:image:width" content="1200">\n'
-            '  <meta property="og:image:height" content="630">',
+            '  <meta property="og:image:height" content="630">\n'
+            '  <meta property="og:image:alt" content="Sayed Saad — Flutter Developer &amp; Digital Product Builder">',
       )
       .replaceAll(
         '<!-- __TWITTER_IMAGE_META__ -->',
-        '<meta name="twitter:image" content="$ogImageUrl">',
+        '<meta name="twitter:image" content="$ogImageUrl">\n'
+            '  <meta name="twitter:image:alt" content="Sayed Saad — Flutter Developer &amp; Digital Product Builder">',
       )
       .replaceAll('__JSON_LD_URL__', ',\n        "url": "$normalized/"');
+}
+
+/// The 404 shell must not compete with the real routes in search results. The
+/// Flutter app removes this `noindex` after it resolves a valid deep link.
+String buildNotFoundHtml(String html) {
+  final withoutCanonical = html.replaceAll(
+    RegExp(r'\s*<link rel="canonical"[^>]*>'),
+    '',
+  );
+  return withoutCanonical.replaceFirst(
+    '<head>',
+    '<head>\n  <meta name="robots" content="noindex, follow">',
+  );
+}
+
+/// Allows the whole public site and points crawlers at the sitemap when a
+/// canonical site URL was supplied.
+String buildRobotsTxt({String? siteUrl}) {
+  final normalized = normalizeSiteUrl(siteUrl);
+  final buffer = StringBuffer()
+    ..writeln('User-agent: *')
+    ..writeln('Allow: /');
+  if (normalized != null) {
+    buffer
+      ..writeln()
+      ..writeln('Sitemap: $normalized/sitemap.xml');
+  }
+  return buffer.toString();
+}
+
+/// Lists the home page, the work index, and every case study. Returns an empty
+/// string when no `SITE_URL` is configured, so no invalid URLs are published.
+String buildSitemapXml({
+  String? siteUrl,
+  required Iterable<String> projectSlugs,
+}) {
+  final normalized = normalizeSiteUrl(siteUrl);
+  if (normalized == null) return '';
+
+  final locations = <String>[
+    '$normalized/',
+    '$normalized/work',
+    for (final slug in projectSlugs) '$normalized/work/$slug',
+  ];
+  final entries = locations
+      .map(
+        (location) =>
+            '  <url>\n'
+            '    <loc>${_escapeXml(location)}</loc>\n'
+            '  </url>',
+      )
+      .join('\n');
+
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      '$entries\n'
+      '</urlset>\n';
+}
+
+String _escapeXml(String value) {
+  return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
 }
 
 /// Normalizes a `--base-href` path prefix for subpath deployments such as
@@ -138,6 +238,7 @@ class _BuildOptions {
     this.contactEmail,
     this.whatsappNumber,
     this.cvUrl,
+    this.analyticsEndpoint,
     this.defaultLocale,
     this.wasm = false,
     this.noPub = false,
@@ -152,6 +253,7 @@ class _BuildOptions {
     String? contactEmail;
     String? whatsappNumber;
     String? cvUrl;
+    String? analyticsEndpoint;
     String? defaultLocale;
     var wasm = false;
     var noPub = false;
@@ -171,6 +273,8 @@ class _BuildOptions {
         whatsappNumber = arg.substring('--whatsapp-number='.length);
       } else if (arg.startsWith('--cv-url=')) {
         cvUrl = arg.substring('--cv-url='.length);
+      } else if (arg.startsWith('--analytics-endpoint=')) {
+        analyticsEndpoint = arg.substring('--analytics-endpoint='.length);
       } else if (arg.startsWith('--default-locale=')) {
         defaultLocale = arg.substring('--default-locale='.length);
       } else if (arg.startsWith('--output-dir=')) {
@@ -191,6 +295,7 @@ class _BuildOptions {
       contactEmail: contactEmail,
       whatsappNumber: whatsappNumber,
       cvUrl: cvUrl,
+      analyticsEndpoint: analyticsEndpoint,
       defaultLocale: defaultLocale,
       wasm: wasm,
       noPub: noPub,
@@ -205,6 +310,7 @@ class _BuildOptions {
   final String? contactEmail;
   final String? whatsappNumber;
   final String? cvUrl;
+  final String? analyticsEndpoint;
   final String? defaultLocale;
   final bool wasm;
   final bool noPub;
@@ -233,6 +339,9 @@ class _BuildOptions {
     }
     if (cvUrl != null && cvUrl!.isNotEmpty) {
       defines.add('--dart-define=CV_URL=$cvUrl');
+    }
+    if (analyticsEndpoint != null && analyticsEndpoint!.isNotEmpty) {
+      defines.add('--dart-define=ANALYTICS_ENDPOINT_URL=$analyticsEndpoint');
     }
     if (defaultLocale != null && defaultLocale!.isNotEmpty) {
       defines.add('--dart-define=DEFAULT_LOCALE=$defaultLocale');

@@ -21,11 +21,19 @@ jobs:
       - name: Generate localizations
         run: flutter gen-l10n
 
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+
       - name: Analyze
-        run: flutter analyze --no-pub
+        run: flutter analyze --no-pub --fatal-infos --fatal-warnings
 
       - name: Test
         run: flutter test --no-pub
 
+      # Build with the real Pages base path so canonical URLs, the sitemap,
+      # and the 404 shell are exercised the same way the deploy job uses them.
       - name: Build Web Release
-        run: dart run tool/build_web.dart --no-pub
+        run: >-
+          dart run tool/build_web.dart --no-pub
+          --base-href=/Sayed-Saad/
+          --site-url=https://sayedsaad96.github.io/Sayed-Saad

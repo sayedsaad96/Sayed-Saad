@@ -43,6 +43,7 @@ class SiteConfig {
     required this.githubUrl,
     required this.googlePlayUrl,
     required this.cvUrl,
+    required this.analyticsEndpointUrl,
     required this.defaultLocale,
   });
 
@@ -77,6 +78,9 @@ class SiteConfig {
         defaultValue: defaultGooglePlayUrl,
       ),
       cvUrl: const String.fromEnvironment('CV_URL'),
+      analyticsEndpointUrl: const String.fromEnvironment(
+        'ANALYTICS_ENDPOINT_URL',
+      ),
       defaultLocale: const String.fromEnvironment(
         'DEFAULT_LOCALE',
         defaultValue: 'auto',
@@ -105,6 +109,7 @@ class SiteConfig {
     String githubUrl = defaultGithubUrl,
     String googlePlayUrl = defaultGooglePlayUrl,
     String cvUrl = '',
+    String analyticsEndpointUrl = '',
     String defaultLocale = 'auto',
   }) {
     return SiteConfig(
@@ -122,6 +127,10 @@ class SiteConfig {
       githubUrl: parseHttpsUri(githubUrl, fieldName: 'GITHUB_URL'),
       googlePlayUrl: parseHttpsUri(googlePlayUrl, fieldName: 'GOOGLE_PLAY_URL'),
       cvUrl: parseHttpsUri(cvUrl, fieldName: 'CV_URL'),
+      analyticsEndpointUrl: parseHttpsUri(
+        analyticsEndpointUrl,
+        fieldName: 'ANALYTICS_ENDPOINT_URL',
+      ),
       defaultLocale: DefaultLocalePreference.parse(defaultLocale),
     );
   }
@@ -144,9 +153,16 @@ class SiteConfig {
   final Uri? githubUrl;
   final Uri? googlePlayUrl;
   final Uri? cvUrl;
+
+  /// Optional privacy-conscious event collector. Unset disables analytics
+  /// entirely; the app never falls back to a third-party default.
+  final Uri? analyticsEndpointUrl;
+
   final DefaultLocalePreference defaultLocale;
 
   bool get isContactFormEnabled => contactEndpointUrl != null;
+
+  bool get isAnalyticsEnabled => analyticsEndpointUrl != null;
 
   Uri? get emailUri =>
       contactEmail == null ? null : Uri.parse('mailto:$contactEmail');

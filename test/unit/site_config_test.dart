@@ -14,6 +14,8 @@ void main() {
       expect(config.whatsappNumber, isNull);
       expect(config.whatsappUri, isNull);
       expect(config.cvUrl, isNull);
+      expect(config.analyticsEndpointUrl, isNull);
+      expect(config.isAnalyticsEnabled, isFalse);
       expect(config.contactEmail, SiteConfig.defaultContactEmail);
       expect(config.linkedinUrl?.toString(), SiteConfig.defaultLinkedinUrl);
       expect(config.githubUrl?.toString(), SiteConfig.defaultGithubUrl);
@@ -44,10 +46,16 @@ void main() {
         contactEndpointUrl: 'https://api.sayedsaad.dev/contact',
         whatsappNumber: '201001234567',
         cvUrl: 'https://sayedsaad.dev/cv.pdf',
+        analyticsEndpointUrl: 'https://events.sayedsaad.dev/collect',
         defaultLocale: 'ar',
       );
 
       expect(config.isContactFormEnabled, isTrue);
+      expect(config.isAnalyticsEnabled, isTrue);
+      expect(
+        config.analyticsEndpointUrl.toString(),
+        'https://events.sayedsaad.dev/collect',
+      );
       expect(config.whatsappUri.toString(), 'https://wa.me/201001234567');
       expect(
         config.canonicalUriForPath('/work/talia-quran').toString(),

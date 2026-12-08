@@ -28,9 +28,7 @@ void main() {
           return http.Response(
             jsonEncode(<String, Object?>{'success': 'true'}),
             200,
-            headers: const <String, String>{
-              'content-type': 'application/json',
-            },
+            headers: const <String, String>{'content-type': 'application/json'},
           );
         }),
       );
@@ -68,9 +66,7 @@ void main() {
                   "containing an 'Activate Form' link.",
             }),
             200,
-            headers: const <String, String>{
-              'content-type': 'application/json',
-            },
+            headers: const <String, String>{'content-type': 'application/json'},
           );
         }),
       );

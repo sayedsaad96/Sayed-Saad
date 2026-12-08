@@ -299,6 +299,11 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                 l10n.contactFormTitle,
                 style: type.heading24.copyWith(color: colors.textPrimary),
               ),
+              const SizedBox(height: Spacing.xs),
+              Text(
+                l10n.contactTrustNote,
+                style: type.body16.copyWith(color: colors.textMuted),
+              ),
               const SizedBox(height: Spacing.md),
               if (!enabled) ...[
                 Semantics(
@@ -474,6 +479,51 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                                   ? () => _submitForm(localeCode, selectedType)
                                   : null,
                             ),
+                            const SizedBox(height: Spacing.lg),
+                            Container(height: 1, color: colors.line),
+                            const SizedBox(height: Spacing.md),
+                            Text(
+                              l10n.contactNextStepsHeading,
+                              style: type.overline().copyWith(
+                                color: colors.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.xs),
+                            for (final step in <String>[
+                              l10n.contactNextStepOne,
+                              l10n.contactNextStepTwo,
+                              l10n.contactNextStepThree,
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: Spacing.xxs,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 7),
+                                      child: Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: colors.nileLight,
+                                          borderRadius: Radii.subtle,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: Spacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        step,
+                                        style: type.label14.copyWith(
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                       ),
