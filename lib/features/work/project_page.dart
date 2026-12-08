@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:sayed_saad_portfolio/app/router/app_base_path.dart';
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
@@ -22,13 +24,13 @@ import 'package:sayed_saad_portfolio/features/work/widgets/screenshot_shelf.dart
 /// One case study. The lead screenshot that was tapped flies into the middle
 /// of a fan of the project's screens, beside the name at page scale; the
 /// story and the facts follow in two columns.
-class ProjectPage extends StatelessWidget {
+class ProjectPage extends ConsumerWidget {
   const ProjectPage({super.key, required this.slug});
 
   final String slug;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final project = findProjectBySlug(slug);
     if (project == null) return const NotFoundPage();
 
@@ -187,6 +189,25 @@ class ProjectPage extends StatelessWidget {
                     paragraphs: <String>[project.summary.of(context)],
                   ),
                   const SizedBox(height: Spacing.xl),
+                  _CaseStudyBlock(
+                    heading: l10n.caseStudyProblemHeading,
+                    paragraphs: <String>[project.problem.of(context)],
+                  ),
+                  const SizedBox(height: Spacing.xl),
+                  _CaseStudyBullets(
+                    heading: l10n.caseStudyUsersHeading,
+                    items: project.targetUsers
+                        .map((item) => item.of(context))
+                        .toList(),
+                  ),
+                  const SizedBox(height: Spacing.xl),
+                  _CaseStudyBullets(
+                    heading: l10n.caseStudyObjectivesHeading,
+                    items: project.objectives
+                        .map((item) => item.of(context))
+                        .toList(),
+                  ),
+                  const SizedBox(height: Spacing.xl),
                   _CaseStudyBullets(
                     heading: l10n.caseStudyWhatItDoesHeading,
                     items: project.whatItDoes
@@ -200,6 +221,17 @@ class ProjectPage extends StatelessWidget {
                         .map((item) => item.of(context))
                         .toList(),
                   ),
+                  const SizedBox(height: Spacing.xl),
+                  _CaseStudyBullets(
+                    heading: l10n.caseStudyDecisionsHeading,
+                    items: project.engineeringDecisions
+                        .map((item) => item.of(context))
+                        .toList(),
+                  ),
+                  if (project.outcome case final outcome?) ...[
+                    const SizedBox(height: Spacing.xl),
+                    _CaseStudyOutcome(text: outcome.of(context)),
+                  ],
                 ],
               ),
             );
@@ -266,6 +298,26 @@ class ProjectPage extends StatelessWidget {
                     ),
                   ),
                 ],
+                const SizedBox(height: Spacing.xxxl),
+                ScrollReveal(
+                  child: _CaseStudyCta(
+                    onDiscuss: () {
+                      ref
+                          .read(analyticsProvider)
+                          .track(
+                            'cta_click',
+                            path: '/work/${project.slug}',
+                            locale: Localizations.localeOf(context)
+                                .languageCode,
+                            properties: <String, Object?>{
+                              'cta': 'case_study_contact',
+                              'project': project.slug,
+                            },
+                          );
+                      context.goApp('/#contact');
+                    },
+                  ),
+                ),
                 const SizedBox(height: Spacing.xxxl),
                 Container(height: 1, color: colors.line),
                 const SizedBox(height: Spacing.sm),
@@ -386,6 +438,122 @@ class _CaseStudyHeading extends StatelessWidget {
       child: Text(
         label,
         style: type.heading24.copyWith(color: colors.textPrimary),
+      ),
+    );
+  }
+}
+
+/// A claim that is backed by a public listing or release, set apart from the
+/// narrative so it cannot be mistaken for a marketing estimate.
+class _CaseStudyOutcome extends StatelessWidget {
+  const _CaseStudyOutcome({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: LayoutTokens.maxProseWidth),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(Spacing.lg),
+        decoration: BoxDecoration(
+          color: colors.successOnForest.withValues(alpha: 0.08),
+          borderRadius: Radii.card,
+          border: Border.all(
+            color: colors.successOnForest.withValues(alpha: 0.35),
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: GlyphIcon(
+                Glyph.check,
+                size: 18,
+                color: colors.successOnForest,
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.caseStudyOutcomeHeading,
+                    style: type.overline().copyWith(
+                      color: colors.successOnForest,
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.xxs),
+                  Text(
+                    text,
+                    style: type.body16.copyWith(color: colors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Closing conversion band: the case study ends on the problem the visitor
+/// may share, not on a dead end.
+class _CaseStudyCta extends StatelessWidget {
+  const _CaseStudyCta({required this.onDiscuss});
+
+  final VoidCallback onDiscuss;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Spacing.xl),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[colors.forestElevated, colors.nightDeep],
+        ),
+        borderRadius: Radii.panel,
+        border: Border.all(color: colors.lineStrong),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.caseStudyCtaTitle,
+            style: type.heading24.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: Spacing.sm),
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LayoutTokens.maxProseWidth,
+            ),
+            child: Text(
+              l10n.caseStudyCtaBody,
+              style: type.body16.copyWith(color: colors.textSecondary),
+            ),
+          ),
+          const SizedBox(height: Spacing.lg),
+          PortfolioButton(
+            label: l10n.caseStudyCtaButton,
+            trailingArrow: true,
+            onPressed: onDiscuss,
+          ),
+        ],
       ),
     );
   }

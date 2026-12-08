@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/config/site_config.dart';
 import 'package:sayed_saad_portfolio/features/contact/data/contact_repository.dart';
 import 'package:sayed_saad_portfolio/features/contact/domain/contact_models.dart';
@@ -85,6 +86,14 @@ class ContactController extends Notifier<ContactFormState> {
     if (state.status == ContactSubmissionStatus.submitting) return;
 
     if (honeypot.trim().isNotEmpty) {
+      ref
+          .read(analyticsProvider)
+          .track(
+            'contact_submit',
+            path: '/',
+            locale: localeCode,
+            properties: <String, Object?>{'status': 'spam_blocked'},
+          );
       state = state.copyWith(honeypotTriggered: true);
       return;
     }
@@ -124,8 +133,30 @@ class ContactController extends Notifier<ContactFormState> {
               locale: localeCode,
             ),
           );
+      ref
+          .read(analyticsProvider)
+          .track(
+            'contact_submit',
+            path: '/',
+            locale: localeCode,
+            properties: <String, Object?>{
+              'status': 'success',
+              'projectType': projectType.name,
+            },
+          );
       state = const ContactFormState(status: ContactSubmissionStatus.success);
     } catch (_) {
+      ref
+          .read(analyticsProvider)
+          .track(
+            'contact_submit',
+            path: '/',
+            locale: localeCode,
+            properties: <String, Object?>{
+              'status': 'error',
+              'projectType': projectType.name,
+            },
+          );
       state = const ContactFormState(status: ContactSubmissionStatus.error);
     }
   }

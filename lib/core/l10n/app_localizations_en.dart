@@ -104,21 +104,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get heroEyebrow => 'Cairo · Mobile, Desktop & Web';
+  String get heroEyebrow => 'Independent Flutter Developer · Cairo';
 
   @override
   String get heroHeadline =>
       'Your idea. In your customers\' hands. Used every day.';
 
   @override
+  String get heroBrandStatement => 'Developer mindset. Business perspective.';
+
+  @override
   String get heroSubheadline =>
-      'Independent Flutter developer crafting bilingual Arabic and English apps, offline-first systems, and focused digital products from Cairo.';
+      'I build digital products that solve real business problems — bilingual Arabic and English apps, offline-first systems, and practical tools that hold up in daily use.';
 
   @override
-  String get heroCtaStartProject => 'Start a project';
+  String get heroCtaStartProject => 'Let\'s Build Your Project';
 
   @override
-  String get heroCtaSeeWork => 'See the work';
+  String get heroCtaSeeWork => 'Explore My Work';
+
+  @override
+  String get headerCtaStartProject => 'Start a project';
 
   @override
   String get heroProofLine => 'Developer of 4 apps on Google Play';
@@ -171,10 +177,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caseStudyOverviewHeading => 'Overview';
 
   @override
+  String get caseStudyProblemHeading => 'The problem';
+
+  @override
+  String get caseStudyUsersHeading => 'Who it is for';
+
+  @override
+  String get caseStudyObjectivesHeading => 'Objectives';
+
+  @override
   String get caseStudyWhatItDoesHeading => 'What it does';
 
   @override
   String get caseStudyHowItIsBuiltHeading => 'How it is built';
+
+  @override
+  String get caseStudyDecisionsHeading => 'Engineering decisions';
+
+  @override
+  String get caseStudyOutcomeHeading => 'Verified outcome';
+
+  @override
+  String get caseStudyCtaTitle => 'Have a similar problem?';
+
+  @override
+  String get caseStudyCtaBody =>
+      'Tell me what you are building, who it serves, and what has to work offline or bilingually. I will reply with the next practical step.';
+
+  @override
+  String get caseStudyCtaButton => 'Discuss a similar project';
 
   @override
   String get caseStudyFactsStatus => 'Status';
@@ -237,7 +268,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionServicesLead =>
-      'Focused delivery across mobile, web, early-stage MVPs, and practical business tools.';
+      'Six focused ways I help teams ship: mobile, web, cross-platform, MVP, business systems, and offline-first backends.';
 
   @override
   String get serviceActionPrefix => 'Start with this';
@@ -289,7 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionContactLead =>
-      'Share what you are building, who it serves, and the platform or timeline you have in mind.';
+      'Share what you are building, who it serves, and what has to work offline or bilingually.';
 
   @override
   String get contactChannelsHeading => 'Direct channels';
@@ -305,6 +336,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactFormTitle => 'Project inquiry';
+
+  @override
+  String get contactTrustNote =>
+      'Your message goes directly to me — no mailing list, no automated sales sequence.';
+
+  @override
+  String get contactNextStepsHeading => 'What happens next';
+
+  @override
+  String get contactNextStepOne =>
+      'You share the problem, constraints, and timeline.';
+
+  @override
+  String get contactNextStepTwo => 'I reply with questions and a scoped plan.';
+
+  @override
+  String get contactNextStepThree =>
+      'We agree on milestones before the build starts.';
 
   @override
   String get contactFormDisabledNotice =>

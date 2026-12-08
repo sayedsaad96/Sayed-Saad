@@ -36,8 +36,12 @@ class Project {
     required this.title,
     required this.tagline,
     required this.summary,
+    required this.problem,
+    required this.targetUsers,
+    required this.objectives,
     required this.whatItDoes,
     required this.howItIsBuilt,
+    required this.engineeringDecisions,
     required this.status,
     required this.role,
     required this.platforms,
@@ -45,6 +49,7 @@ class Project {
     required this.screenshots,
     required this.links,
     required this.lastUpdated,
+    this.outcome,
     this.featured = false,
     this.isEarlierWork = false,
   });
@@ -53,8 +58,25 @@ class Project {
   final LocalizedText title;
   final LocalizedText tagline;
   final LocalizedText summary;
+
+  /// The operational or product problem the project set out to solve.
+  final LocalizedText problem;
+
+  /// The people the product is built for.
+  final List<LocalizedText> targetUsers;
+
+  /// What the release had to achieve, in scope terms.
+  final List<LocalizedText> objectives;
+
   final List<LocalizedText> whatItDoes;
   final List<LocalizedText> howItIsBuilt;
+
+  /// Trade-offs and engineering choices made under real constraints.
+  final List<LocalizedText> engineeringDecisions;
+
+  /// Only claims that can be verified from a public listing or release.
+  final LocalizedText? outcome;
+
   final ProjectStatus status;
   final LocalizedText role;
   final List<LocalizedText> platforms;

@@ -103,20 +103,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get heroEyebrow => 'القاهرة · تطبيقات الجوال وسطح المكتب والويب';
+  String get heroEyebrow => 'مطوّر Flutter مستقل · القاهرة';
 
   @override
   String get heroHeadline => 'فكرتك. في أيدي عملائك. تُستخدم كلَّ يوم.';
 
   @override
+  String get heroBrandStatement => 'عقلية المطوّر. منظور الأعمال.';
+
+  @override
   String get heroSubheadline =>
-      'مطوّر Flutter مستقل أبني تطبيقات ثنائية اللغة بالعربية والإنجليزية، وأنظمة تعمل بلا اتصال أولاً، ومنتجات رقمية عملية من القاهرة.';
+      'أبني منتجات رقمية تحل مشكلات أعمال حقيقية — تطبيقات ثنائية اللغة بالعربية والإنجليزية، وأنظمة تعمل بلا اتصال أولاً، وأدوات عملية تصمد في الاستخدام اليومي.';
 
   @override
-  String get heroCtaStartProject => 'ابدأ مشروعاً';
+  String get heroCtaStartProject => 'لنبنِ مشروعك';
 
   @override
-  String get heroCtaSeeWork => 'تصفّح الأعمال';
+  String get heroCtaSeeWork => 'استكشف أعمالي';
+
+  @override
+  String get headerCtaStartProject => 'ابدأ مشروعاً';
 
   @override
   String get heroProofLine => 'مطوّر 4 تطبيقات منشورة على Google Play';
@@ -169,10 +175,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get caseStudyOverviewHeading => 'نظرة عامة';
 
   @override
+  String get caseStudyProblemHeading => 'المشكلة';
+
+  @override
+  String get caseStudyUsersHeading => 'لمن هذا المنتج';
+
+  @override
+  String get caseStudyObjectivesHeading => 'الأهداف';
+
+  @override
   String get caseStudyWhatItDoesHeading => 'ما يقدمه التطبيق';
 
   @override
   String get caseStudyHowItIsBuiltHeading => 'البنية التقنية';
+
+  @override
+  String get caseStudyDecisionsHeading => 'قرارات هندسية';
+
+  @override
+  String get caseStudyOutcomeHeading => 'النتيجة الموثّقة';
+
+  @override
+  String get caseStudyCtaTitle => 'هل لديك مشكلة مشابهة؟';
+
+  @override
+  String get caseStudyCtaBody =>
+      'شاركني ما تبنيه، ولمن يخدم، وما يجب أن يعمل بلا اتصال أو بثنائية اللغة. سأرد بالخطوة العملية التالية.';
+
+  @override
+  String get caseStudyCtaButton => 'ناقش مشروعاً مشابهاً';
 
   @override
   String get caseStudyFactsStatus => 'الحالة';
@@ -235,7 +266,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sectionServicesLead =>
-      'تنفيذ مركّز عبر تطبيقات الجوال والويب، والمنتجات الأولية (MVP)، وحلول الأعمال العملية.';
+      'ست طرق مركّزة أساعد بها الفرق على الإطلاق: الجوال، الويب، المنصات المتعددة، المنتج الأولي (MVP)، أنظمة الأعمال، والخدمات الخلفية التي تعمل بلا اتصال.';
 
   @override
   String get serviceActionPrefix => 'ابدأ بهذه الخدمة';
@@ -286,7 +317,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sectionContactLead =>
-      'شاركني فكرة المنتج، والفئة المستهدفة، والمنصات أو الجدول الزمني المتوقع.';
+      'شاركني ما تبنيه، ولمن يخدم، وما يجب أن يعمل بلا اتصال أو بثنائية اللغة.';
 
   @override
   String get contactChannelsHeading => 'قنوات التواصل المباشر';
@@ -302,6 +333,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactFormTitle => 'طلب مشروع';
+
+  @override
+  String get contactTrustNote =>
+      'رسالتك تصل إليّ مباشرة — بلا قائمة بريدية أو رسائل بيع آلية.';
+
+  @override
+  String get contactNextStepsHeading => 'ما الخطوة التالية';
+
+  @override
+  String get contactNextStepOne => 'تشاركني المشكلة والقيود والجدول الزمني.';
+
+  @override
+  String get contactNextStepTwo => 'أرد عليك بالأسئلة وخطة محددة النطاق.';
+
+  @override
+  String get contactNextStepThree => 'نتفق على المعالم قبل بدء التنفيذ.';
 
   @override
   String get contactFormDisabledNotice =>

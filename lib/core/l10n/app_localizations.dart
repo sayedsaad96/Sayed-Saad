@@ -274,7 +274,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroEyebrow.
   ///
   /// In en, this message translates to:
-  /// **'Cairo · Mobile, Desktop & Web'**
+  /// **'Independent Flutter Developer · Cairo'**
   String get heroEyebrow;
 
   /// No description provided for @heroHeadline.
@@ -283,23 +283,35 @@ abstract class AppLocalizations {
   /// **'Your idea. In your customers\' hands. Used every day.'**
   String get heroHeadline;
 
+  /// No description provided for @heroBrandStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer mindset. Business perspective.'**
+  String get heroBrandStatement;
+
   /// No description provided for @heroSubheadline.
   ///
   /// In en, this message translates to:
-  /// **'Independent Flutter developer crafting bilingual Arabic and English apps, offline-first systems, and focused digital products from Cairo.'**
+  /// **'I build digital products that solve real business problems — bilingual Arabic and English apps, offline-first systems, and practical tools that hold up in daily use.'**
   String get heroSubheadline;
 
   /// No description provided for @heroCtaStartProject.
   ///
   /// In en, this message translates to:
-  /// **'Start a project'**
+  /// **'Let\'s Build Your Project'**
   String get heroCtaStartProject;
 
   /// No description provided for @heroCtaSeeWork.
   ///
   /// In en, this message translates to:
-  /// **'See the work'**
+  /// **'Explore My Work'**
   String get heroCtaSeeWork;
+
+  /// No description provided for @headerCtaStartProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a project'**
+  String get headerCtaStartProject;
 
   /// No description provided for @heroProofLine.
   ///
@@ -397,6 +409,24 @@ abstract class AppLocalizations {
   /// **'Overview'**
   String get caseStudyOverviewHeading;
 
+  /// No description provided for @caseStudyProblemHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'The problem'**
+  String get caseStudyProblemHeading;
+
+  /// No description provided for @caseStudyUsersHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Who it is for'**
+  String get caseStudyUsersHeading;
+
+  /// No description provided for @caseStudyObjectivesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives'**
+  String get caseStudyObjectivesHeading;
+
   /// No description provided for @caseStudyWhatItDoesHeading.
   ///
   /// In en, this message translates to:
@@ -408,6 +438,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How it is built'**
   String get caseStudyHowItIsBuiltHeading;
+
+  /// No description provided for @caseStudyDecisionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineering decisions'**
+  String get caseStudyDecisionsHeading;
+
+  /// No description provided for @caseStudyOutcomeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified outcome'**
+  String get caseStudyOutcomeHeading;
+
+  /// No description provided for @caseStudyCtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a similar problem?'**
+  String get caseStudyCtaTitle;
+
+  /// No description provided for @caseStudyCtaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what you are building, who it serves, and what has to work offline or bilingually. I will reply with the next practical step.'**
+  String get caseStudyCtaBody;
+
+  /// No description provided for @caseStudyCtaButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss a similar project'**
+  String get caseStudyCtaButton;
 
   /// No description provided for @caseStudyFactsStatus.
   ///
@@ -526,7 +586,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionServicesLead.
   ///
   /// In en, this message translates to:
-  /// **'Focused delivery across mobile, web, early-stage MVPs, and practical business tools.'**
+  /// **'Six focused ways I help teams ship: mobile, web, cross-platform, MVP, business systems, and offline-first backends.'**
   String get sectionServicesLead;
 
   /// No description provided for @serviceActionPrefix.
@@ -622,7 +682,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionContactLead.
   ///
   /// In en, this message translates to:
-  /// **'Share what you are building, who it serves, and the platform or timeline you have in mind.'**
+  /// **'Share what you are building, who it serves, and what has to work offline or bilingually.'**
   String get sectionContactLead;
 
   /// No description provided for @contactChannelsHeading.
@@ -654,6 +714,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project inquiry'**
   String get contactFormTitle;
+
+  /// No description provided for @contactTrustNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message goes directly to me — no mailing list, no automated sales sequence.'**
+  String get contactTrustNote;
+
+  /// No description provided for @contactNextStepsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens next'**
+  String get contactNextStepsHeading;
+
+  /// No description provided for @contactNextStepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'You share the problem, constraints, and timeline.'**
+  String get contactNextStepOne;
+
+  /// No description provided for @contactNextStepTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'I reply with questions and a scoped plan.'**
+  String get contactNextStepTwo;
+
+  /// No description provided for @contactNextStepThree.
+  ///
+  /// In en, this message translates to:
+  /// **'We agree on milestones before the build starts.'**
+  String get contactNextStepThree;
 
   /// No description provided for @contactFormDisabledNotice.
   ///

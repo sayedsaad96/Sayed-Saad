@@ -31,6 +31,12 @@ jobs:
       - name: Generate localizations
         run: flutter gen-l10n
 
+      - name: Analyze
+        run: flutter analyze --no-pub --fatal-infos --fatal-warnings
+
+      - name: Test
+        run: flutter test --no-pub
+
       # Project sites are served from /<repo>/, so the bundle must be built
       # with that base href or its assets and routes resolve at the domain
       # root and 404.

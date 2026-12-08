@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:sayed_saad_portfolio/app/router/app_base_path.dart';
 import 'package:sayed_saad_portfolio/app/router/fragment_scroll_controller.dart';
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/widgets/app_shell.dart';
@@ -153,6 +154,17 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _startWithService(InquiryProjectType projectType) {
+    ref
+        .read(analyticsProvider)
+        .track(
+          'cta_click',
+          path: '/',
+          locale: Localizations.localeOf(context).languageCode,
+          properties: <String, Object?>{
+            'cta': 'service_start',
+            'projectType': projectType.name,
+          },
+        );
     ref.read(contactDraftProvider.notifier).selectProjectType(projectType);
     ref
         .read(fragmentScrollProvider.notifier)
@@ -183,13 +195,43 @@ class _HomePageState extends ConsumerState<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           HeroSection(
-            onStartProject: () => ref
-                .read(fragmentScrollProvider.notifier)
-                .navigateToFragment(context, 'contact'),
-            onSeeWork: () => ref
-                .read(fragmentScrollProvider.notifier)
-                .navigateToFragment(context, 'work'),
-            onOpenAllProjects: () => context.pushApp('/work'),
+            onStartProject: () {
+              ref
+                  .read(analyticsProvider)
+                  .track(
+                    'cta_click',
+                    path: '/',
+                    locale: Localizations.localeOf(context).languageCode,
+                    properties: <String, Object?>{'cta': 'hero_start_project'},
+                  );
+              ref
+                  .read(fragmentScrollProvider.notifier)
+                  .navigateToFragment(context, 'contact');
+            },
+            onSeeWork: () {
+              ref
+                  .read(analyticsProvider)
+                  .track(
+                    'cta_click',
+                    path: '/',
+                    locale: Localizations.localeOf(context).languageCode,
+                    properties: <String, Object?>{'cta': 'hero_see_work'},
+                  );
+              ref
+                  .read(fragmentScrollProvider.notifier)
+                  .navigateToFragment(context, 'work');
+            },
+            onOpenAllProjects: () {
+              ref
+                  .read(analyticsProvider)
+                  .track(
+                    'cta_click',
+                    path: '/',
+                    locale: Localizations.localeOf(context).languageCode,
+                    properties: <String, Object?>{'cta': 'hero_all_projects'},
+                  );
+              context.pushApp('/work');
+            },
           ),
           WorkSection(sectionKey: _workKey),
           ServicesSection(

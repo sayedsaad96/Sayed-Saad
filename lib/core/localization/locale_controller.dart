@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/config/site_config.dart';
 import 'package:sayed_saad_portfolio/core/web/document_meta.dart';
 import 'package:sayed_saad_portfolio/core/web/local_storage.dart';
@@ -57,6 +58,13 @@ class LocaleController extends Notifier<Locale> {
     ref
         .read(localStorageProvider)
         .write(_localeStorageKey, normalized.languageCode);
+    ref
+        .read(analyticsProvider)
+        .track(
+          'language_change',
+          locale: normalized.languageCode,
+          properties: <String, Object?>{'language': normalized.languageCode},
+        );
   }
 
   void toggle() {

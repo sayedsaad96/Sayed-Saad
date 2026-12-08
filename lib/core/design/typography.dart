@@ -179,7 +179,7 @@ class PortfolioTypography {
     return _resized(displayXl, switch (tier) {
       LayoutTier.compact => 40,
       LayoutTier.medium => 64,
-      LayoutTier.expanded => 96,
+      LayoutTier.expanded => 84,
     }, trackingEm: -0.035);
   }
 

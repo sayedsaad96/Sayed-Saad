@@ -20,6 +20,8 @@ class AboutSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
 
     return SectionShell(
       sectionKey: sectionKey,
@@ -47,6 +49,22 @@ class AboutSection extends StatelessWidget {
               children: [
                 // Selection is scoped to the prose only, so links and
                 // controls around it keep their own pointer behaviour.
+                Container(
+                  padding: const EdgeInsetsDirectional.only(start: Spacing.md),
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(
+                        color: colors.nileLight.withValues(alpha: 0.7),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    l10n.heroBrandStatement,
+                    style: type.heading24.copyWith(color: colors.textPrimary),
+                  ),
+                ),
+                const SizedBox(height: Spacing.lg),
                 SelectionArea(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

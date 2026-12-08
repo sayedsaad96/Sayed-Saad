@@ -15,6 +15,38 @@ final List<Project> portfolioProjects = <Project>[
       en: 'Talia Quran brings Mushaf reading, verse-by-verse recitation playback, adult and kids memorization plans, khatmah tracking, prayer times, and azkar into a calm bilingual experience that works offline on the device with optional Supabase cloud sync.',
       ar: 'يجمع تطبيق تالية القرآن قراءة المصحف، والاستماع للتلاوة آية بآية، وخطط الحفظ للكبار والأطفال، ومتابعة الختمة، ومواقيت الصلاة والأذكار في تجربة هادئة تعمل محلياً بلا اتصال مع مزامنة سحابية اختيارية عبر Supabase.',
     ),
+    problem: const LocalizedText(
+      en: 'Daily Quran reading and memorization often live across separate apps, notebooks, and audio players, and many of those tools assume a stable connection. Talia brings reading, listening, planning, and progress into one offline-first practice.',
+      ar: 'تتناثر قراءة القرآن والحفظ اليومي بين تطبيقات ودفاتر ومشغلات صوتية منفصلة، وكثير منها يفترض اتصالاً مستقراً. يجمع تطبيق تالية هذه الرحلة في تجربة واحدة تعمل بلا اتصال أولاً.',
+    ),
+    targetUsers: const <LocalizedText>[
+      LocalizedText(
+        en: 'Adults keeping a daily reading and memorization routine.',
+        ar: 'الكبار الذين يحافظون على ورد يومي للقراءة والحفظ.',
+      ),
+      LocalizedText(
+        en: 'Parents guiding children through a first Quran journey.',
+        ar: 'الأهل الذين يوجهون أطفالهم في أول رحلة لحفظ القرآن.',
+      ),
+      LocalizedText(
+        en: 'Users who need recitation and progress to keep working offline.',
+        ar: 'المستخدمون الذين يحتاجون التلاوة ومتابعة التقدم دون اتصال.',
+      ),
+    ],
+    objectives: const <LocalizedText>[
+      LocalizedText(
+        en: 'Keep the core reading, listening, and memorization loop usable without a network.',
+        ar: 'إبقاء حلقة القراءة والاستماع والحفظ الأساسية قابلة للاستخدام دون شبكة.',
+      ),
+      LocalizedText(
+        en: 'Support adult and kids journeys without forcing account creation.',
+        ar: 'دعم مساري الكبار والأطفال دون إلزام المستخدم بإنشاء حساب.',
+      ),
+      LocalizedText(
+        en: 'Treat Arabic RTL and Uthmani page rendering as core layout requirements.',
+        ar: 'التعامل مع العربية RTL وعرض صفحات المصحف بالرسم العثماني كمتطلبات تخطيط أساسية.',
+      ),
+    ],
     whatItDoes: const <LocalizedText>[
       LocalizedText(
         en: 'Renders Uthmani Mushaf pages with search, bookmarks, per-ayah notes, daily ayah, and recitation strength highlighting.',
@@ -47,6 +79,24 @@ final List<Project> portfolioProjects = <Project>[
         ar: 'تشغيل صوتي عبر just_audio و audio_service مع تنزيل للتلاوات، ومزامنة اختيارية عبر Supabase وتحديثات Google Play داخل التطبيق.',
       ),
     ],
+    engineeringDecisions: const <LocalizedText>[
+      LocalizedText(
+        en: 'Local-first state lives in Isar with secure storage, so progress survives without sign-in; Supabase sync stays optional.',
+        ar: 'تعتمد الحالة المحلية أولاً على Isar مع تخزين آمن، فيبقى التقدم محفوظاً دون تسجيل دخول، وتظل مزامنة Supabase اختيارية.',
+      ),
+      LocalizedText(
+        en: 'Speech-to-text recitation checks run on the device to keep the practice loop responsive offline.',
+        ar: 'تعمل فحوص التلاوة عبر تحويل الكلام إلى نص على الجهاز للحفاظ على استجابة حلقة التدريب بلا اتصال.',
+      ),
+      LocalizedText(
+        en: 'Audio is cached for offline playback and managed through a background audio service rather than a screen-bound player.',
+        ar: 'تُخزَّن التلاوات للاستماع دون اتصال وتُدار عبر خدمة صوتية خلفية بدلاً من مشغل مرتبط بالشاشة.',
+      ),
+    ],
+    outcome: const LocalizedText(
+      en: 'Published on Google Play.',
+      ar: 'منشور على Google Play.',
+    ),
     status: ProjectStatus.published,
     role: const LocalizedText(
       en: 'Developer and publisher',
@@ -153,6 +203,38 @@ final List<Project> portfolioProjects = <Project>[
       en: 'Published on Google Play for authorized Annex Group sales teams, this application digitizes standard, yarn, and fabrics/CM sales orders, quotations, returns, customer records, analytics, and bilingual PDF exports without requiring constant connectivity.',
       ar: 'تطبيق منشور على Google Play لفرق مبيعات Annex Group المصرّح لها، يقوم برقمنة أوامر البيع والغزل والأقمشة والتشغيل، وعروض الأسعار، والمرتجعات، وسجلات العملاء، والتحليلات، وتصدير مستندات PDF ثنائية اللغة مع دعم العمل بلا اتصال.',
     ),
+    problem: const LocalizedText(
+      en: 'Field sales teams were capturing orders on paper, reconciling price lists by hand, and formatting invoices after the fact. Annex digitizes the order-to-invoice workflow while keeping it usable on the road.',
+      ar: 'كانت فرق المبيعات الميدانية تسجّل الطلبات على الورق، وتراجع قوائم الأسعار يدوياً، وتُعدّ الفواتير لاحقاً. يرقمن Annex مسار الطلب حتى الفاتورة مع إبقائه قابلاً للاستخدام أثناء العمل الميداني.',
+    ),
+    targetUsers: const <LocalizedText>[
+      LocalizedText(
+        en: 'Authorized Annex Group field sales representatives.',
+        ar: 'مندوبو مبيعات Annex Group المصرّح لهم.',
+      ),
+      LocalizedText(
+        en: 'Textile, yarn, and fabrics sales teams.',
+        ar: 'فرق مبيعات الغزل والنسيج والأقمشة.',
+      ),
+      LocalizedText(
+        en: 'Back-office staff preparing invoices, quotations, and returns.',
+        ar: 'فرق المكتب الخلفي التي تُعدّ الفواتير وعروض الأسعار والمرتجعات.',
+      ),
+    ],
+    objectives: const <LocalizedText>[
+      LocalizedText(
+        en: 'Replace paper order capture with structured mobile forms.',
+        ar: 'استبدال تسجيل الطلبات الورقي بنماذج جوال منظمة.',
+      ),
+      LocalizedText(
+        en: 'Produce Arabic RTL PDF invoices and authorization letters ready to share.',
+        ar: 'إخراج فواتير PDF عربية RTL وخطابات تفويض جاهزة للمشاركة.',
+      ),
+      LocalizedText(
+        en: 'Keep customers, prices, orders, and returns available without connectivity.',
+        ar: 'إبقاء العملاء والأسعار والطلبات والمرتجعات متاحة دون اتصال.',
+      ),
+    ],
     whatItDoes: const <LocalizedText>[
       LocalizedText(
         en: 'Captures standard sales orders, yarn orders with installment tracking, fabrics & CM orders, quotations, and return orders.',
@@ -181,6 +263,24 @@ final List<Project> portfolioProjects = <Project>[
         ar: 'مهيأ للعمل عبر الجوال وسطح المكتب بما يشمل Android و iOS وحزم Windows MSIX.',
       ),
     ],
+    engineeringDecisions: const <LocalizedText>[
+      LocalizedText(
+        en: 'Hive stores the operational dataset locally, so the sales workflow does not depend on a live server.',
+        ar: 'يخزّن Hive بيانات التشغيل محلياً، فلا يعتمد مسار البيع على خادم متصل.',
+      ),
+      LocalizedText(
+        en: 'The PDF layer bundles Arabic fonts and RTL layout rules instead of relying on the device document renderer.',
+        ar: 'تضمّن طبقة PDF خطوطاً عربية وقواعد تخطيط RTL بدلاً من الاعتماد على عارض المستندات في الجهاز.',
+      ),
+      LocalizedText(
+        en: 'One Flutter codebase targets Android and Windows, with file-based backup and restore for field devices.',
+        ar: 'تستهدف قاعدة Flutter واحدة Android و Windows، مع نسخ احتياطي واستعادة عبر الملفات لأجهزة الميدان.',
+      ),
+    ],
+    outcome: const LocalizedText(
+      en: 'Published on Google Play for authorized sales teams.',
+      ar: 'منشور على Google Play لفرق المبيعات المصرّح لها.',
+    ),
     status: ProjectStatus.published,
     role: const LocalizedText(
       en: 'Developer and publisher',
@@ -258,6 +358,34 @@ final List<Project> portfolioProjects = <Project>[
       en: 'TaskLoom keeps daily tasks, deadlines, and completion progress in a clean, minimal interface designed for work, study, and personal routines.',
       ar: 'يجمع تطبيق TaskLoom المهام اليومية والمواعيد النهائية وحالة الإنجاز في واجهة بسيطة وخالية من التعقيد للعمل والدراسة والأهداف الشخصية.',
     ),
+    problem: const LocalizedText(
+      en: 'Task apps often add project hierarchies and collaboration layers before the basics are dependable. TaskLoom focuses on capturing a task, seeing what is due, and closing it.',
+      ar: 'كثيراً ما تضيف تطبيقات المهام تعقيدات المشاريع والتعاون قبل أن تصبح الأساسيات موثوقة. يركّز TaskLoom على تسجيل المهمة ورؤية المستحق وإنجازها.',
+    ),
+    targetUsers: const <LocalizedText>[
+      LocalizedText(
+        en: 'Individuals managing personal and study tasks.',
+        ar: 'الأفراد الذين يديرون مهامهم الشخصية والدراسية.',
+      ),
+      LocalizedText(
+        en: 'Users who want a lightweight Android task list without account setup.',
+        ar: 'المستخدمون الذين يريدون قائمة مهام Android خفيفة دون إنشاء حساب.',
+      ),
+    ],
+    objectives: const <LocalizedText>[
+      LocalizedText(
+        en: 'Make task capture and completion fast.',
+        ar: 'جعل تسجيل المهمة وإنجازها سريعاً.',
+      ),
+      LocalizedText(
+        en: 'Keep pending work visible with filters and counts.',
+        ar: 'إبقاء العمل المعلّق ظاهراً عبر الفلاتر والعدادات.',
+      ),
+      LocalizedText(
+        en: 'Ship a small, dependable Android utility.',
+        ar: 'إطلاق أداة Android صغيرة وموثوقة.',
+      ),
+    ],
     whatItDoes: const <LocalizedText>[
       LocalizedText(
         en: 'Create, edit, complete, and delete tasks with clear titles, descriptions, and due dates.',
@@ -282,6 +410,24 @@ final List<Project> portfolioProjects = <Project>[
         ar: 'منشور على متجر Google Play ضمن حساب المطور مع دعم المظهر الفاتح والداكن.',
       ),
     ],
+    engineeringDecisions: const <LocalizedText>[
+      LocalizedText(
+        en: 'The app stays deliberately small: task list, detail, filters, theme, and reminders without a backend.',
+        ar: 'يبقى التطبيق صغيراً عن قصد: قائمة المهام والتفاصيل والفلاتر والمظهر والتنبيهات دون خادم خلفي.',
+      ),
+      LocalizedText(
+        en: 'State is scoped to the task list and detail flows so the interface remains easy to reason about.',
+        ar: 'تقتصر إدارة الحالة على تدفقي القائمة والتفاصيل لتبقى الواجهة سهلة الفهم.',
+      ),
+      LocalizedText(
+        en: 'Material surfaces support both light and dark themes from the same component set.',
+        ar: 'تدعم أسطح Material المظهرين الفاتح والداكن من مجموعة المكوّنات نفسها.',
+      ),
+    ],
+    outcome: const LocalizedText(
+      en: 'Published on Google Play.',
+      ar: 'منشور على Google Play.',
+    ),
     status: ProjectStatus.published,
     role: const LocalizedText(
       en: 'Developer and publisher',
@@ -333,6 +479,34 @@ final List<Project> portfolioProjects = <Project>[
       en: 'First released on Google Play in July 2020, TalentedIn gives artists and creators a space to sign in, publish visual and video pieces, discover peers, and collaborate on artistic projects.',
       ar: 'أُطلق على Google Play في يوليو 2020 لمنح الموهوبين والفنانين مساحة لتسجيل الدخول ومشاركة أعمالهم المرئية واكتشاف الآخرين والتعاون في مشاريع إبداعية.',
     ),
+    problem: const LocalizedText(
+      en: 'In 2020, creative talent needed a lightweight place to publish visual work and find collaborators without building a full portfolio site. TalentedIn explored that space as an early Flutter product.',
+      ar: 'في 2020، احتاج أصحاب المواهب الإبداعية إلى مساحة خفيفة لنشر أعمالهم المرئية وإيجاد شركاء تعاون دون بناء موقع أعمال كامل. استكشف TalentedIn هذه المساحة كمنتج Flutter مبكر.',
+    ),
+    targetUsers: const <LocalizedText>[
+      LocalizedText(
+        en: 'Artists and creators sharing visual work.',
+        ar: 'الفنانون والمبدعون الذين يشاركون أعمالهم المرئية.',
+      ),
+      LocalizedText(
+        en: 'Users looking for collaborators on creative projects.',
+        ar: 'المستخدمون الباحثون عن شركاء في مشاريع إبداعية.',
+      ),
+    ],
+    objectives: const <LocalizedText>[
+      LocalizedText(
+        en: 'Validate a Flutter and Firebase social product.',
+        ar: 'اختبار منتج اجتماعي مبني بـ Flutter و Firebase.',
+      ),
+      LocalizedText(
+        en: 'Let creators publish media and discover peers.',
+        ar: 'تمكين المبدعين من نشر الوسائط واكتشاف أقرانهم.',
+      ),
+      LocalizedText(
+        en: 'Ship a first release to Google Play.',
+        ar: 'إطلاق إصدار أول على Google Play.',
+      ),
+    ],
     whatItDoes: const <LocalizedText>[
       LocalizedText(
         en: 'Google Sign-In onboarding backed by Firebase Authentication.',
@@ -353,6 +527,24 @@ final List<Project> portfolioProjects = <Project>[
         ar: 'يتضمن اختيار الصور ومعالجتها، وتشغيل الفيديو، وتحديد الموقع، وتدفقات البيانات الفورية عبر rxdart.',
       ),
     ],
+    engineeringDecisions: const <LocalizedText>[
+      LocalizedText(
+        en: 'Firebase Auth, Firestore, Storage, Messaging, and Analytics carried the social and media flows without a custom backend.',
+        ar: 'حمّلت خدمات Firebase Auth و Firestore و Storage و Messaging و Analytics تدفقات التواصل والوسائط دون خادم مخصص.',
+      ),
+      LocalizedText(
+        en: 'Google Sign-In kept onboarding short for a consumer audience.',
+        ar: 'أبقى تسجيل الدخول عبر Google خطوات الانضمام قصيرة لجمهور استهلاكي.',
+      ),
+      LocalizedText(
+        en: 'Image picking and compression happened on-device before upload to keep media posts manageable.',
+        ar: 'تم اختيار الصور وضغطها على الجهاز قبل الرفع لإبقاء المشاركات المرئية خفيفة.',
+      ),
+    ],
+    outcome: const LocalizedText(
+      en: 'Released on Google Play in July 2020.',
+      ar: 'أُطلق على Google Play في يوليو 2020.',
+    ),
     status: ProjectStatus.published,
     role: const LocalizedText(
       en: 'Developer and publisher',
@@ -415,6 +607,38 @@ final List<Project> portfolioProjects = <Project>[
       en: 'Currently in active development, Mini Business OS combines point-of-sale, purchases, inventory, returns, shifts, expenses, parties, reporting, and local backups in a single offline-first operational app without ERP overhead.',
       ar: 'مشروع قيد التطوير الفعلي يجمع المبيعات والمشتريات والمخزون والمرتجعات والورديات والمصروفات والعملاء والموردين والتقارير والنسخ الاحتياطي المحلي في تطبيق تشغيلي يعمل بلا اتصال دون تعقيدات أنظمة ERP.',
     ),
+    problem: const LocalizedText(
+      en: 'Small retailers often choose between paper logs and oversized ERP systems. Mini Business OS targets the operational middle: sales, stock, shifts, expenses, and reports in one local-first tool.',
+      ar: 'كثيراً ما يختار تجار التجزئة الصغار بين السجلات الورقية وأنظمة ERP الضخمة. يستهدف Mini Business OS المساحة التشغيلية الوسطى: المبيعات والمخزون والورديات والمصروفات والتقارير في أداة واحدة تعمل محلياً أولاً.',
+    ),
+    targetUsers: const <LocalizedText>[
+      LocalizedText(
+        en: 'Independent retailers and small shops.',
+        ar: 'تجار التجزئة المستقلون والمحلات الصغيرة.',
+      ),
+      LocalizedText(
+        en: 'Windows desktop and Android operators.',
+        ar: 'المشغّلون على Windows و Android.',
+      ),
+      LocalizedText(
+        en: 'Owners who need local records without ERP overhead.',
+        ar: 'المالكون الذين يحتاجون سجلات محلية دون تعقيد ERP.',
+      ),
+    ],
+    objectives: const <LocalizedText>[
+      LocalizedText(
+        en: 'Cover the core retail operation without ERP complexity.',
+        ar: 'تغطية التشغيل التجاري الأساسي دون تعقيد ERP.',
+      ),
+      LocalizedText(
+        en: 'Keep operational data local and recoverable.',
+        ar: 'إبقاء بيانات التشغيل محلية وقابلة للاستعادة.',
+      ),
+      LocalizedText(
+        en: 'Support Windows desktop and Android from one codebase.',
+        ar: 'دعم Windows و Android من قاعدة شيفرة واحدة.',
+      ),
+    ],
     whatItDoes: const <LocalizedText>[
       LocalizedText(
         en: 'Covers sales, purchases, returns, inventory, shift tracking, expenses, customer/supplier parties, and operational reports.',
@@ -437,6 +661,20 @@ final List<Project> portfolioProjects = <Project>[
       LocalizedText(
         en: 'Enforces analysis, widget/unit tests, integration_test, and Windows/Android builds through GitHub Actions CI.',
         ar: 'مدعوم بفحوص التحليل الساكن واختبارات الوحدات والتكامل وبناءات Windows و Android عبر GitHub Actions CI.',
+      ),
+    ],
+    engineeringDecisions: const <LocalizedText>[
+      LocalizedText(
+        en: 'Drift on SQLite models branch sessions, inventory movements, and reporting queries close to the data.',
+        ar: 'تمثّل Drift على SQLite جلسات الفرع وحركات المخزون واستعلامات التقارير قريباً من البيانات.',
+      ),
+      LocalizedText(
+        en: 'Sensitive credentials and staff PIN flows use secure storage and local encryption.',
+        ar: 'تستخدم بيانات الاعتماد الحساسة وتدفقات رموز الموظفين تخزيناً آمناً وتشفيراً محلياً.',
+      ),
+      LocalizedText(
+        en: 'The app is gated by analysis, widget/unit tests, integration tests, and Windows/Android builds in CI.',
+        ar: 'يخضع التطبيق للتحليل واختبارات الوحدات والواجهات والتكامل وبناءات Windows و Android في CI.',
       ),
     ],
     status: ProjectStatus.inDevelopment,

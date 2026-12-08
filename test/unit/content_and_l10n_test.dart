@@ -53,14 +53,27 @@ void main() {
       checkText(project.title, '${project.slug}.title');
       checkText(project.tagline, '${project.slug}.tagline');
       checkText(project.summary, '${project.slug}.summary');
+      checkText(project.problem, '${project.slug}.problem');
       checkText(project.role, '${project.slug}.role');
       checkText(project.lastUpdated, '${project.slug}.lastUpdated');
+      if (project.outcome case final outcome?) {
+        checkText(outcome, '${project.slug}.outcome');
+      }
 
+      for (final item in project.targetUsers) {
+        checkText(item, '${project.slug}.targetUsers');
+      }
+      for (final item in project.objectives) {
+        checkText(item, '${project.slug}.objectives');
+      }
       for (final item in project.whatItDoes) {
         checkText(item, '${project.slug}.whatItDoes');
       }
       for (final item in project.howItIsBuilt) {
         checkText(item, '${project.slug}.howItIsBuilt');
+      }
+      for (final item in project.engineeringDecisions) {
+        checkText(item, '${project.slug}.engineeringDecisions');
       }
       for (final platform in project.platforms) {
         checkText(platform, '${project.slug}.platform');
@@ -93,6 +106,11 @@ void main() {
   });
 
   test('Editorial services, expertise, process, and about data are bilingual and linked to valid slugs', () {
+    expect(
+      portfolioServices.length,
+      6,
+      reason: 'The services index should cover all six V2 service areas.',
+    );
     for (final service in portfolioServices) {
       expect(service.title.hasBothNonEmpty, isTrue);
       expect(service.deliverable.hasBothNonEmpty, isTrue);

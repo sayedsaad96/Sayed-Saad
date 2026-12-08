@@ -59,6 +59,38 @@ const List<ServiceItem> portfolioServices = <ServiceItem>[
       ar: 'الأنشطة التجارية ومحلات التجزئة التي تستبدل السجلات الورقية أو الجداول المتفرقة بأدوات تشغيل عملية على الحاسوب والجوال.',
     ),
   ),
+  ServiceItem(
+    id: 'cross-platform-delivery',
+    projectType: InquiryProjectType.mobile,
+    title: LocalizedText(
+      en: 'Cross-platform delivery',
+      ar: 'التسليم متعدد المنصات',
+    ),
+    deliverable: LocalizedText(
+      en: 'One Flutter codebase for Android, iOS, Windows, and web, with shared domain logic and platform-specific packaging.',
+      ar: 'قاعدة شيفرة Flutter واحدة لـ Android و iOS و Windows والويب، مع منطق مجال مشترك وحزم خاصة بكل منصة.',
+    ),
+    whoItSuits: LocalizedText(
+      en: 'Teams that need the same product on more than one platform without maintaining separate codebases.',
+      ar: 'الفرق التي تحتاج المنتج نفسه على أكثر من منصة دون صيانة قواعد شيفرة منفصلة.',
+    ),
+  ),
+  ServiceItem(
+    id: 'offline-first-backends',
+    projectType: InquiryProjectType.business,
+    title: LocalizedText(
+      en: 'Offline-first backends & sync',
+      ar: 'الخدمات الخلفية والمزامنة بلا اتصال',
+    ),
+    deliverable: LocalizedText(
+      en: 'Local SQLite or Isar persistence, optional Supabase or Firebase sync, authentication, and backup/restore designed for unreliable connectivity.',
+      ar: 'تخزين محلي عبر SQLite أو Isar، ومزامنة اختيارية مع Supabase أو Firebase، ومصادقة، ونسخ احتياطي واستعادة مصممة للشبكات غير المستقرة.',
+    ),
+    whoItSuits: LocalizedText(
+      en: 'Field tools and business systems that cannot depend on a stable connection.',
+      ar: 'الأدوات الميدانية وأنظمة الأعمال التي لا يمكنها الاعتماد على اتصال مستقر.',
+    ),
+  ),
 ];
 
 const AboutContent portfolioAbout = AboutContent(

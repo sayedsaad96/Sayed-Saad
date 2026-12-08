@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sayed_saad_portfolio/features/work/data/projects.dart';
+
 import '../../tool/build_web.dart';
 
 void main() {
@@ -32,6 +34,51 @@ void main() {
       ),
     );
     expect(withSite, contains('"url": "https://sayedsaad.dev/"'));
+  });
+
+  test('build_web emits robots.txt and a sitemap for every case study', () {
+    final robots = buildRobotsTxt(siteUrl: 'https://sayedsaad.dev/');
+    expect(robots, contains('User-agent: *'));
+    expect(robots, contains('Allow: /'));
+    expect(robots, contains('Sitemap: https://sayedsaad.dev/sitemap.xml'));
+
+    final sitemap = buildSitemapXml(
+      siteUrl: 'https://sayedsaad.dev/',
+      projectSlugs: portfolioProjectSlugs,
+    );
+    expect(sitemap, contains('<loc>https://sayedsaad.dev/</loc>'));
+    expect(sitemap, contains('<loc>https://sayedsaad.dev/work</loc>'));
+    for (final slug in portfolioProjectSlugs) {
+      expect(sitemap, contains('<loc>https://sayedsaad.dev/work/$slug</loc>'));
+    }
+
+    expect(
+      buildSitemapXml(siteUrl: null, projectSlugs: portfolioProjectSlugs),
+      isEmpty,
+    );
+    expect(buildRobotsTxt(), isNot(contains('Sitemap:')));
+  });
+
+  test('sitemap project slugs stay in sync with the project catalog', () {
+    expect(
+      portfolioProjectSlugs,
+      portfolioProjects.map((project) => project.slug).toList(),
+    );
+  });
+
+  test('404 shell is noindex and drops the canonical link', () {
+    final template = File('web/index.html').readAsStringSync();
+    final withSite = processBuiltIndexHtml(
+      template,
+      siteUrl: 'https://sayedsaad.dev',
+    );
+    final notFound = buildNotFoundHtml(withSite);
+
+    expect(
+      notFound,
+      contains('<meta name="robots" content="noindex, follow">'),
+    );
+    expect(notFound, isNot(contains('rel="canonical"')));
   });
 
   test('build_web normalizes --base-href for subpath deployments', () {

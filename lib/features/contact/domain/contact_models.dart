@@ -50,8 +50,7 @@ Uri inquiryMailtoUri({
   required String projectTypeLabel,
   required String message,
 }) {
-  final subject =
-      'Project inquiry ($projectTypeLabel) — ${name.trim()}';
+  final subject = 'Project inquiry ($projectTypeLabel) — ${name.trim()}';
   final body =
       '''
 Name: ${name.trim()}

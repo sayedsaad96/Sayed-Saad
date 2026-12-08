@@ -192,7 +192,7 @@ class SiteHeader extends StatelessWidget {
                                     if (showCallToAction) ...[
                                       const SizedBox(width: Spacing.md),
                                       PortfolioButton(
-                                        label: l10n.heroCtaStartProject,
+                                        label: l10n.headerCtaStartProject,
                                         trailingArrow: true,
                                         onPressed: onStartProject,
                                       ),
@@ -787,7 +787,7 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: PortfolioButton(
-                              label: l10n.heroCtaStartProject,
+                              label: l10n.headerCtaStartProject,
                               size: PortfolioButtonSize.large,
                               trailingArrow: true,
                               onPressed: () {

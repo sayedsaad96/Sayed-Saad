@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:sayed_saad_portfolio/app/router/app_base_path.dart';
+import 'package:sayed_saad_portfolio/core/analytics/analytics.dart';
 import 'package:sayed_saad_portfolio/core/config/site_config.dart';
 import 'package:sayed_saad_portfolio/core/design/motion/motion_scope.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
@@ -165,7 +166,7 @@ class _StageTransitionState extends State<_StageTransition> {
   }
 }
 
-class _RouteMetaSync extends ConsumerWidget {
+class _RouteMetaSync extends ConsumerStatefulWidget {
   const _RouteMetaSync({
     required this.routePath,
     required this.builder,
@@ -179,18 +180,33 @@ class _RouteMetaSync extends ConsumerWidget {
   final bool noIndex;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RouteMetaSync> createState() => _RouteMetaSyncState();
+}
+
+class _RouteMetaSyncState extends ConsumerState<_RouteMetaSync> {
+  /// One view event per route, locale, and indexability state. Returning to a
+  /// page after a push tracks a fresh view.
+  String? _lastTrackedKey;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = ref.watch(localeControllerProvider);
     final config = ref.watch(siteConfigProvider);
     final isRtl = locale.languageCode == 'ar';
 
-    final project = slug == null ? null : findProjectBySlug(slug!);
-    final (title, description, effectiveNoIndex) = switch (routePath) {
+    final project = widget.slug == null
+        ? null
+        : findProjectBySlug(widget.slug!);
+    final (title, description, effectiveNoIndex) = switch (widget.routePath) {
       '/' => (l10n.metaHomeTitle, l10n.metaHomeDescription, false),
       '/work' => (l10n.metaWorkTitle, l10n.metaWorkDescription, false),
-      _ when noIndex => (l10n.metaNotFoundTitle, l10n.notFoundBody, true),
-      _ when slug != null && project != null => (
+      _ when widget.noIndex => (
+        l10n.metaNotFoundTitle,
+        l10n.notFoundBody,
+        true,
+      ),
+      _ when widget.slug != null && project != null => (
         '${project.title.of(context)} — ${l10n.metaCaseStudySuffix}',
         project.tagline.of(context),
         false,
@@ -199,9 +215,14 @@ class _RouteMetaSync extends ConsumerWidget {
     };
 
     final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
-    if (isCurrent) {
+    final trackKey =
+        '${widget.routePath}|${locale.languageCode}|$effectiveNoIndex';
+    if (!isCurrent) {
+      _lastTrackedKey = null;
+    } else if (_lastTrackedKey != trackKey) {
+      _lastTrackedKey = trackKey;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted) return;
+        if (!mounted) return;
         if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
         syncDocumentMeta(
           title: title,
@@ -210,12 +231,19 @@ class _RouteMetaSync extends ConsumerWidget {
           isRtl: isRtl,
           canonicalUrl: effectiveNoIndex
               ? null
-              : config.canonicalUriForPath(routePath)?.toString(),
+              : config.canonicalUriForPath(widget.routePath)?.toString(),
           noIndex: effectiveNoIndex,
         );
+        ref
+            .read(analyticsProvider)
+            .track(
+              effectiveNoIndex ? 'page_not_found' : 'page_view',
+              path: widget.routePath,
+              locale: locale.languageCode,
+            );
       });
     }
 
-    return builder(context);
+    return widget.builder(context);
   }
 }
