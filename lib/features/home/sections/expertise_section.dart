@@ -5,6 +5,7 @@ import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
+import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
 import 'package:sayed_saad_portfolio/core/widgets/line_art.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
@@ -12,8 +13,8 @@ import 'package:sayed_saad_portfolio/features/content/data/site_content.dart';
 import 'package:sayed_saad_portfolio/features/content/domain/content_models.dart';
 import 'package:sayed_saad_portfolio/features/work/widgets/project_badges.dart';
 
-/// Expertise as a true bento: six tiles of unequal width, each with a line
-/// drawing, a claim, the packages behind it and the project that proves it.
+/// Expertise as a unified architectural capability matrix: unequal spans divided
+/// by intersecting hairline rules instead of six disconnected rounded boxes.
 class ExpertiseSection extends StatelessWidget {
   const ExpertiseSection({super.key, this.sectionKey});
 
@@ -31,6 +32,7 @@ class ExpertiseSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
 
     return SectionShell(
       sectionKey: sectionKey,
@@ -38,7 +40,6 @@ class ExpertiseSection extends StatelessWidget {
       topBorder: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Column spans per row on a six-column grid.
           final rows = switch (LayoutTier.fromWidth(constraints.maxWidth)) {
             LayoutTier.compact => const <List<int>>[
               [6],
@@ -60,31 +61,35 @@ class ExpertiseSection extends StatelessWidget {
             ],
           };
 
-          // Tiles are numbered down the grid regardless of how many columns
-          // a row has, so each group always gets its own drawing.
           final grid = <Widget>[];
           var groupIndex = 0;
-          for (final spans in rows) {
+          for (var r = 0; r < rows.length; r++) {
+            final spans = rows[r];
+            final hasBottomBorder = r + 1 < rows.length;
             final cells = <Widget>[];
-            for (final span in spans) {
-              if (cells.isNotEmpty) {
-                cells.add(const SizedBox(width: Spacing.lg));
-              }
+
+            for (var c = 0; c < spans.length; c++) {
+              final span = spans[c];
+              final hasEndBorder = c + 1 < spans.length;
               cells.add(
                 Expanded(
                   flex: span,
                   child: ScrollReveal(
                     index: groupIndex,
-                    child: _ExpertiseTile(
+                    child: _ExpertiseMatrixCell(
+                      index: groupIndex,
                       group: portfolioExpertise[groupIndex],
                       glyph: _glyphs[groupIndex],
                       wide: span >= 4,
+                      hasEndBorder: hasEndBorder,
+                      hasBottomBorder: hasBottomBorder,
                     ),
                   ),
                 ),
               );
               groupIndex++;
             }
+
             grid.add(
               IntrinsicHeight(
                 child: Row(
@@ -100,16 +105,27 @@ class ExpertiseSection extends StatelessWidget {
             children: [
               ScrollReveal(
                 child: SectionHeader(
+                  indexLabel: '04',
                   eyebrow: l10n.sectionExpertiseEyebrow,
                   title: l10n.sectionExpertiseTitle,
                   lead: l10n.sectionExpertiseLead,
                 ),
               ),
               const SizedBox(height: Spacing.xl),
-              for (var row = 0; row < grid.length; row++) ...[
-                if (row > 0) const SizedBox(height: Spacing.lg),
-                grid[row],
-              ],
+              Container(
+                decoration: BoxDecoration(
+                  color: colors.nightDeep.withValues(alpha: 0.55),
+                  borderRadius: Radii.card,
+                  border: Border.all(color: colors.lineStrong),
+                ),
+                child: ClipRRect(
+                  borderRadius: Radii.card,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: grid,
+                  ),
+                ),
+              ),
             ],
           );
         },
@@ -118,24 +134,58 @@ class ExpertiseSection extends StatelessWidget {
   }
 }
 
-class _ExpertiseTile extends StatelessWidget {
-  const _ExpertiseTile({
+class _ExpertiseMatrixCell extends StatefulWidget {
+  const _ExpertiseMatrixCell({
+    required this.index,
     required this.group,
     required this.glyph,
     required this.wide,
+    required this.hasEndBorder,
+    required this.hasBottomBorder,
   });
 
+  final int index;
   final ExpertiseGroup group;
   final LineGlyph glyph;
-
-  /// Wide tiles set the drawing beside the text; square tiles stack it above.
   final bool wide;
+  final bool hasEndBorder;
+  final bool hasBottomBorder;
+
+  @override
+  State<_ExpertiseMatrixCell> createState() => _ExpertiseMatrixCellState();
+}
+
+class _ExpertiseMatrixCellState extends State<_ExpertiseMatrixCell> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final duration = reduced ? Duration.zero : MotionTokens.base;
+    final group = widget.group;
+
+    final headerRow = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          bidiIsolate('0${widget.index + 1}'),
+          style: type.telemetry(
+            color: _hovered ? colors.sand : colors.textMuted,
+          ),
+        ),
+        AnimatedScale(
+          scale: (!reduced && _hovered) ? 1.06 : 1.0,
+          duration: duration,
+          curve: MotionTokens.easeOut,
+          child: LineGlyphIcon(widget.glyph, size: widget.wide ? 52 : 44),
+        ),
+      ],
+    );
 
     final claim = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +194,7 @@ class _ExpertiseTile extends StatelessWidget {
           group.title.of(context),
           style: type.heading24.copyWith(color: colors.textPrimary),
         ),
-        const SizedBox(height: Spacing.sm),
+        const SizedBox(height: Spacing.xs),
         Text(
           group.summary.of(context),
           style: type.body16.copyWith(color: colors.textSecondary),
@@ -160,40 +210,55 @@ class _ExpertiseTile extends StatelessWidget {
       ],
     );
 
-    return InteractiveCardSurface(
-      borderRadius: Radii.card,
-      padding: const EdgeInsets.all(Spacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          if (wide)
-            Row(
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: duration,
+        curve: MotionTokens.easeOut,
+        padding: const EdgeInsets.all(Spacing.xl),
+        decoration: BoxDecoration(
+          color: _hovered
+              ? colors.surface.withValues(alpha: 0.55)
+              : Colors.transparent,
+          border: Border(
+            bottom: widget.hasBottomBorder
+                ? BorderSide(color: colors.line)
+                : BorderSide.none,
+            right: (!rtl && widget.hasEndBorder)
+                ? BorderSide(color: colors.line)
+                : BorderSide.none,
+            left: (rtl && widget.hasEndBorder)
+                ? BorderSide(color: colors.line)
+                : BorderSide.none,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: claim),
-                const SizedBox(width: Spacing.xl),
-                LineGlyphIcon(glyph),
+                headerRow,
+                const SizedBox(height: Spacing.md),
+                claim,
               ],
-            )
-          else ...[
-            LineGlyphIcon(glyph),
-            const SizedBox(height: Spacing.lg),
-            claim,
-          ],
-          Padding(
-            padding: const EdgeInsets.only(top: Spacing.lg),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PortfolioTextLink(
-                label:
-                    '${l10n.expertiseDemonstratedIn}: ${group.projectTitle.of(context)}',
-                onTap: () => context.pushApp('/work/${group.projectSlug}'),
-                showArrow: true,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.lg),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PortfolioTextLink(
+                  label:
+                      '${l10n.expertiseDemonstratedIn}: ${group.projectTitle.of(context)}',
+                  onTap: () => context.pushApp('/work/${group.projectSlug}'),
+                  showArrow: true,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

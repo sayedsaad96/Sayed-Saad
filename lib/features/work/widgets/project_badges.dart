@@ -35,9 +35,13 @@ class StatusBadge extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x0AFFFFFF),
-        borderRadius: Radii.pill,
-        border: Border.all(color: colors.line),
+        color: colors.nightDeep.withValues(alpha: 0.72),
+        borderRadius: Radii.subtle,
+        border: Border.all(
+          color: isSand
+              ? colors.sand.withValues(alpha: 0.35)
+              : colors.nileLight.withValues(alpha: 0.35),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -59,8 +63,8 @@ class StatusBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: type.label14.copyWith(
-                  color: colors.textSecondary,
+                style: type.label12.copyWith(
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -72,7 +76,7 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// A package or platform name as a small hairline tag.
+/// A package or platform name as a crisp architectural chip.
 class StackTag extends StatelessWidget {
   const StackTag({super.key, required this.label});
 
@@ -85,8 +89,8 @@ class StackTag extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0x0AFFFFFF),
-        borderRadius: Radii.pill,
+        color: colors.nightDeep.withValues(alpha: 0.55),
+        borderRadius: Radii.subtle,
         border: Border.all(color: colors.line),
       ),
       child: Padding(
@@ -96,7 +100,10 @@ class StackTag extends StatelessWidget {
         ),
         child: Text(
           bidiIsolate(label),
-          style: type.label14.copyWith(color: colors.textSecondary),
+          style: type.label12.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );

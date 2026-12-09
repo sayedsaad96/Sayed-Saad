@@ -169,7 +169,18 @@ class PortfolioTypography {
   TextStyle overline({FontWeight weight = FontWeight.w600}) {
     return label12.copyWith(
       fontWeight: weight,
-      letterSpacing: isArabic ? 0 : 0.14 * 12,
+      letterSpacing: isArabic ? 0 : 0.16 * 12,
+    );
+  }
+
+  /// Architectural tabular index & coordinate caption style (`01`, `02`,
+  /// Cairo coordinates, counters).
+  TextStyle telemetry({Color? color}) {
+    return label12.copyWith(
+      color: color,
+      fontWeight: FontWeight.w600,
+      letterSpacing: isArabic ? 0 : 0.12 * 12,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
   }
 
@@ -177,10 +188,10 @@ class PortfolioTypography {
 
   TextStyle responsiveDisplayXl(LayoutTier tier) {
     return _resized(displayXl, switch (tier) {
-      LayoutTier.compact => 40,
-      LayoutTier.medium => 64,
-      LayoutTier.expanded => 84,
-    }, trackingEm: -0.035);
+      LayoutTier.compact => 38,
+      LayoutTier.medium => 58,
+      LayoutTier.expanded => 76,
+    }, trackingEm: -0.038);
   }
 
   TextStyle responsiveDisplayLg(LayoutTier tier) {

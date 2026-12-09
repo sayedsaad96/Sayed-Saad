@@ -50,7 +50,7 @@ Widget buildReveal({
     }
   }
   result = Transform.translate(
-    offset: Offset(0, travel * offsetY),
+    offset: Offset(0, (1 - travel) * offsetY),
     child: result,
   );
   final scale = fromScale;
@@ -64,6 +64,100 @@ Widget buildReveal({
   result = Opacity(opacity: timeline.fade.transform(t), child: result);
   if (masked) result = ClipRect(child: result);
   return result;
+}
+
+/// Editorial masked line reveal: slides text up out of a tight clip mask with
+/// crisp deceleration and sheds its wrappers once settled.
+class MaskedLineReveal extends StatefulWidget {
+  const MaskedLineReveal({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.duration = MotionTokens.cinematic,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+
+  @override
+  State<MaskedLineReveal> createState() => _MaskedLineRevealState();
+}
+
+class _MaskedLineRevealState extends State<MaskedLineReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late RevealTimeline _timeline;
+  bool _started = false;
+  bool _settled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(() => _settled = true);
+      }
+    });
+    _timeline = RevealTimeline(duration: widget.duration, delay: widget.delay);
+    _controller.duration = _timeline.total;
+  }
+
+  @override
+  void didUpdateWidget(covariant MaskedLineReveal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration ||
+        oldWidget.delay != widget.delay) {
+      _timeline = RevealTimeline(
+        duration: widget.duration,
+        delay: widget.delay,
+      );
+      _controller.duration = _timeline.total;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (motionReduced(context)) {
+      _controller.stop();
+      _controller.value = 1;
+      _settled = true;
+      return;
+    }
+    if (!_started) {
+      _started = true;
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_settled) return widget.child;
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final t = _timeline.travel.transform(_controller.value);
+          return FractionalTranslation(
+            translation: Offset(0, 1.05 * (1 - t)),
+            child: Opacity(
+              opacity: _timeline.fade.transform(_controller.value),
+              child: child,
+            ),
+          );
+        },
+        child: widget.child,
+      ),
+    );
+  }
 }
 
 /// Choreographed page-load reveal: the element travels up out of its slot,

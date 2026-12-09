@@ -114,20 +114,26 @@ void main() {
   );
 
   testWidgets(
-    'HeroReveal renders immediately at full opacity when animations are disabled',
+    'HeroReveal and MaskedLineReveal render immediately at full opacity when animations are disabled',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         const MediaQuery(
           data: MediaQueryData(disableAnimations: true),
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: HeroReveal(child: Text('Immediate content')),
+            child: Column(
+              children: [
+                HeroReveal(child: Text('Immediate content')),
+                MaskedLineReveal(child: Text('Immediate masked content')),
+              ],
+            ),
           ),
         ),
       );
       await tester.pump();
 
       expect(find.text('Immediate content'), findsOneWidget);
+      expect(find.text('Immediate masked content'), findsOneWidget);
       expect(find.byType(Transform), findsNothing);
       expect(find.byType(Opacity), findsNothing);
     },

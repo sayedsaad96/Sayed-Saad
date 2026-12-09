@@ -12,7 +12,7 @@ class ViewportObserver extends StatefulWidget {
     super.key,
     required this.child,
     required this.onChange,
-    this.preload = 120,
+    this.preload = 240,
   });
 
   final Widget child;

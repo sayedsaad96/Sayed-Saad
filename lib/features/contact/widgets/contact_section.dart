@@ -8,6 +8,7 @@ import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
+import 'package:sayed_saad_portfolio/core/widgets/cairo_clock.dart';
 import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
@@ -118,6 +119,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionHeader(
+                  indexLabel: '06',
                   eyebrow: l10n.sectionContactEyebrow,
                   title: l10n.sectionContactTitle,
                   lead: l10n.sectionContactLead,
@@ -250,6 +252,21 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
         Text(l10n.contactChannelsHeading, style: caption),
         const SizedBox(height: Spacing.sm),
         Wrap(spacing: Spacing.xs, runSpacing: Spacing.xs, children: profiles),
+        const SizedBox(height: Spacing.xl),
+        Container(height: 1, color: colors.line),
+        const SizedBox(height: Spacing.md),
+        Wrap(
+          spacing: Spacing.md,
+          runSpacing: Spacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const CairoClock(),
+            Text(
+              l10n.siteLocationCairo,
+              style: type.label14.copyWith(color: colors.textMuted),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -280,14 +297,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
         return Container(
           padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
-            // Mostly opaque night glass: a hairline edge and a faint top
-            // light over the aurora, without a live backdrop blur behind a
-            // large form.
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xF20D201A), Color(0xE60B1B16)],
-            ),
+            color: colors.nightRaised,
             borderRadius: Radii.panel,
             border: Border.all(color: colors.lineStrong),
             boxShadow: PortfolioShadows.card(colors),
@@ -295,6 +305,17 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Container(width: 24, height: 2, color: colors.sand),
+                  const SizedBox(width: Spacing.sm),
+                  Text(
+                    '06 / ${l10n.contactFormTitle}',
+                    style: type.telemetry(color: colors.sand),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.sm),
               Text(
                 l10n.contactFormTitle,
                 style: type.heading24.copyWith(color: colors.textPrimary),
@@ -475,6 +496,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                                   ? l10n.contactSubmittingButton
                                   : l10n.contactSubmitButton,
                               trailingArrow: !submitting,
+                              magnetic: enabled && !submitting,
                               onPressed: (enabled && !submitting)
                                   ? () => _submitForm(localeCode, selectedType)
                                   : null,
@@ -489,33 +511,29 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                               ),
                             ),
                             const SizedBox(height: Spacing.xs),
-                            for (final step in <String>[
+                            for (final entry in <String>[
                               l10n.contactNextStepOne,
                               l10n.contactNextStepTwo,
                               l10n.contactNextStepThree,
-                            ])
+                            ].asMap().entries)
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  top: Spacing.xxs,
-                                ),
+                                padding: const EdgeInsets.only(top: Spacing.xs),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 7),
-                                      child: Container(
-                                        width: 5,
-                                        height: 5,
-                                        decoration: BoxDecoration(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        bidiIsolate('0${entry.key + 1}'),
+                                        style: type.telemetry(
                                           color: colors.nileLight,
-                                          borderRadius: Radii.subtle,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: Spacing.sm),
                                     Expanded(
                                       child: Text(
-                                        step,
+                                        entry.value,
                                         style: type.label14.copyWith(
                                           color: colors.textSecondary,
                                         ),

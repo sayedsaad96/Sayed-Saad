@@ -119,6 +119,29 @@ class _AuroraPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = ground);
 
+    // Subtle architectural coordinate lattice drawn behind atmospheric light.
+    const gridSpacing = 72.0;
+    final gridPaint = Paint()
+      ..color = const Color(0x09F4F3EC)
+      ..strokeWidth = 1;
+    final crossPaint = Paint()
+      ..color = const Color(0x16F4F3EC)
+      ..strokeWidth = 1;
+    for (double x = gridSpacing; x < size.width; x += gridSpacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (double y = gridSpacing; y < size.height; y += gridSpacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    // Crisp intersection crosshairs on every second lattice node.
+    for (double x = gridSpacing * 2; x < size.width; x += gridSpacing * 2) {
+      for (double y = gridSpacing * 2; y < size.height; y += gridSpacing * 2) {
+        canvas
+          ..drawLine(Offset(x - 3, y), Offset(x + 3, y), crossPaint)
+          ..drawLine(Offset(x, y - 3), Offset(x, y + 3), crossPaint);
+      }
+    }
+
     final angle = progress.value * 2 * math.pi;
     void pool(Offset center, double radius, Color color) {
       final bounds = Rect.fromCircle(center: center, radius: radius);

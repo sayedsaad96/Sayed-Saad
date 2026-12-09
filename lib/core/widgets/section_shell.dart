@@ -122,6 +122,7 @@ class SectionHeader extends StatelessWidget {
     super.key,
     required this.eyebrow,
     required this.title,
+    this.indexLabel,
     this.lead,
     this.trailing,
     this.useDisplayXl = false,
@@ -130,6 +131,7 @@ class SectionHeader extends StatelessWidget {
 
   final String eyebrow;
   final String title;
+  final String? indexLabel;
   final String? lead;
   final Widget? trailing;
 
@@ -209,6 +211,19 @@ class SectionHeader extends StatelessWidget {
             const SizedBox(height: Spacing.lg),
             Row(
               children: [
+                if (indexLabel case final index?) ...[
+                  Text(index, style: type.telemetry(color: colors.sand)),
+                  const SizedBox(width: Spacing.sm),
+                  Container(width: 24, height: 1, color: colors.lineStrong),
+                  const SizedBox(width: Spacing.sm),
+                ] else ...[
+                  Container(
+                    width: 20,
+                    height: 1,
+                    color: colors.nileLight.withValues(alpha: 0.7),
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                ],
                 Expanded(
                   child: Text(
                     eyebrow,

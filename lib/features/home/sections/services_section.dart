@@ -4,14 +4,14 @@ import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
-import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
+import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/content/data/site_content.dart';
 import 'package:sayed_saad_portfolio/features/content/domain/content_models.dart';
 
-/// Services as a ruled index rather than cards: each service is one row with
-/// its title, what you get, who it suits and the way to start.
+/// Services as an interactive architectural ledger: numbered rows between
+/// hairline rules, hover edge bar, and one unmistakable CTA per service.
 class ServicesSection extends StatelessWidget {
   const ServicesSection({
     super.key,
@@ -42,14 +42,13 @@ class ServicesSection extends StatelessWidget {
             children: [
               ScrollReveal(
                 child: SectionHeader(
+                  indexLabel: '02',
                   eyebrow: l10n.sectionServicesEyebrow,
                   title: l10n.sectionServicesTitle,
                   lead: l10n.sectionServicesLead,
                 ),
               ),
               const SizedBox(height: Spacing.xl),
-              // On wide layouts the two column labels are said once, above
-              // the rows; on narrow ones each row repeats its own.
               if (!stacked)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Spacing.md),
@@ -66,10 +65,12 @@ class ServicesSection extends StatelessWidget {
                     action: const SizedBox.shrink(),
                   ),
                 ),
+              Container(height: 1, color: PortfolioColors.of(context).line),
               for (var i = 0; i < portfolioServices.length; i++)
                 ScrollReveal(
                   index: i,
                   child: _ServiceRow(
+                    index: i,
                     service: portfolioServices[i],
                     tier: tier,
                     stacked: stacked,
@@ -90,7 +91,6 @@ TextStyle _captionStyle(BuildContext context) {
       .copyWith(color: PortfolioColors.of(context).textMuted);
 }
 
-/// Shared four-column rhythm of a wide service row.
 class _ServiceColumns extends StatelessWidget {
   const _ServiceColumns({
     required this.leading,
@@ -123,12 +123,14 @@ class _ServiceColumns extends StatelessWidget {
 
 class _ServiceRow extends StatefulWidget {
   const _ServiceRow({
+    required this.index,
     required this.service,
     required this.tier,
     required this.stacked,
     required this.onStartWithService,
   });
 
+  final int index;
   final ServiceItem service;
   final LayoutTier tier;
   final bool stacked;
@@ -150,21 +152,42 @@ class _ServiceRowState extends State<_ServiceRow> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final duration = reduced ? Duration.zero : MotionTokens.base;
     final service = widget.service;
-    // Hover nudges the title toward the reading end and turns the row arrow
-    // outward, into the link's own arrow.
     final active = _hovered && !reduced;
+    final indexLabel = bidiIsolate('0${widget.index + 1}');
 
-    final title = AnimatedContainer(
-      duration: duration,
-      curve: MotionTokens.easeOut,
-      transform: Matrix4.translationValues(active ? (rtl ? -6 : 6) : 0, 0, 0),
-      child: Text(
-        service.title.of(context),
-        style: type
-            .responsiveDisplayMd(widget.tier)
-            .copyWith(color: colors.textPrimary),
-      ),
+    final titleBlock = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            indexLabel,
+            style: type.telemetry(
+              color: _hovered ? colors.sand : colors.nileLight,
+            ),
+          ),
+        ),
+        const SizedBox(width: Spacing.md),
+        Expanded(
+          child: AnimatedContainer(
+            duration: duration,
+            curve: MotionTokens.easeOut,
+            transform: Matrix4.translationValues(
+              active ? (rtl ? -6 : 6) : 0,
+              0,
+              0,
+            ),
+            child: Text(
+              service.title.of(context),
+              style: type
+                  .responsiveDisplayMd(widget.tier)
+                  .copyWith(color: colors.textPrimary),
+            ),
+          ),
+        ),
+      ],
     );
+
     final deliverable = Text(
       service.deliverable.of(context),
       style: type.body16.copyWith(color: colors.textSecondary),
@@ -181,21 +204,13 @@ class _ServiceRowState extends State<_ServiceRow> {
         showArrow: true,
       ),
     );
-    final arrow = _RowArrow(active: active, rtl: rtl, duration: duration);
 
     final Widget body;
     if (widget.stacked) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: title),
-              const SizedBox(width: Spacing.md),
-              arrow,
-            ],
-          ),
+          titleBlock,
           const SizedBox(height: Spacing.md),
           Text(l10n.serviceDeliverableLabel, style: _captionStyle(context)),
           const SizedBox(height: Spacing.xs),
@@ -210,14 +225,7 @@ class _ServiceRowState extends State<_ServiceRow> {
       );
     } else {
       body = _ServiceColumns(
-        leading: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: title),
-            const SizedBox(width: Spacing.md),
-            arrow,
-          ],
-        ),
+        leading: titleBlock,
         deliverable: deliverable,
         suited: suited,
         action: start,
@@ -231,58 +239,33 @@ class _ServiceRowState extends State<_ServiceRow> {
       child: AnimatedContainer(
         duration: duration,
         curve: MotionTokens.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: Spacing.xl),
+        padding: EdgeInsetsDirectional.only(
+          start: _hovered ? Spacing.sm : 0,
+          end: _hovered ? Spacing.xs : 0,
+          top: Spacing.xl,
+          bottom: Spacing.xl,
+        ),
         decoration: BoxDecoration(
-          color: _hovered ? Palette.cardHover : Colors.transparent,
-          border: Border(bottom: BorderSide(color: colors.line)),
+          color: _hovered
+              ? colors.surface.withValues(alpha: 0.45)
+              : Colors.transparent,
+          border: Border(
+            bottom: BorderSide(color: colors.line),
+            left: rtl
+                ? BorderSide.none
+                : BorderSide(
+                    color: _hovered ? colors.sand : Colors.transparent,
+                    width: 2,
+                  ),
+            right: rtl
+                ? BorderSide(
+                    color: _hovered ? colors.sand : Colors.transparent,
+                    width: 2,
+                  )
+                : BorderSide.none,
+          ),
         ),
         child: body,
-      ),
-    );
-  }
-}
-
-/// Row marker: a quiet circle that lights up and tips outward on hover.
-class _RowArrow extends StatelessWidget {
-  const _RowArrow({
-    required this.active,
-    required this.rtl,
-    required this.duration,
-  });
-
-  final bool active;
-  final bool rtl;
-  final Duration duration;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PortfolioColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: AnimatedRotation(
-        turns: active ? (rtl ? 0.125 : -0.125) : 0,
-        duration: duration,
-        curve: MotionTokens.easeOut,
-        child: AnimatedContainer(
-          duration: duration,
-          curve: MotionTokens.easeOut,
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: active
-                ? colors.nileLight.withValues(alpha: 0.16)
-                : const Color(0x0AFFFFFF),
-            border: Border.all(color: active ? colors.nileLight : colors.line),
-          ),
-          child: Center(
-            child: GlyphIcon(
-              Glyph.arrowForward,
-              size: 16,
-              color: active ? colors.nileLight : colors.textMuted,
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -73,11 +73,11 @@ class _PortfolioButtonState extends State<PortfolioButton> {
         ? colors.line
         : (filled ? colors.sand : colors.lineStrong);
     final hoverBackground = filled
-        ? Color.lerp(colors.sand, colors.textPrimary, 0.45)!
-        : const Color(0x14FFFFFF);
+        ? Palette.sandBright
+        : const Color(0x14F4F3EC);
     final hoverBorder = filled
         ? hoverBackground
-        : colors.nileLight.withValues(alpha: 0.7);
+        : colors.nileLight.withValues(alpha: 0.75);
     final arrowShift = (!reduced && _hovered && enabled) ? 4.0 : 0.0;
 
     final Widget content = AnimatedContainer(
@@ -85,17 +85,17 @@ class _PortfolioButtonState extends State<PortfolioButton> {
       curve: MotionTokens.easeOut,
       padding: EdgeInsets.symmetric(
         horizontal: large ? Spacing.xl : Spacing.lg,
-        vertical: large ? 16 : 13,
+        vertical: large ? 15 : 12,
       ),
       decoration: BoxDecoration(
         color: (_hovered && enabled) ? hoverBackground : background,
-        borderRadius: Radii.pill,
+        borderRadius: Radii.control,
         border: Border.all(color: (_hovered && enabled) ? hoverBorder : border),
         boxShadow: (!reduced && _hovered && enabled && filled)
             ? <BoxShadow>[
                 BoxShadow(
-                  color: colors.sand.withValues(alpha: 0.22),
-                  blurRadius: 24,
+                  color: colors.sand.withValues(alpha: 0.20),
+                  blurRadius: 22,
                   offset: const Offset(0, 8),
                   spreadRadius: -6,
                 ),
@@ -103,7 +103,7 @@ class _PortfolioButtonState extends State<PortfolioButton> {
             : const <BoxShadow>[],
       ),
       foregroundDecoration: BoxDecoration(
-        borderRadius: Radii.pill,
+        borderRadius: Radii.control,
         border: Border.all(
           color: _focused ? colors.nileLight : Colors.transparent,
           width: 2,
@@ -291,14 +291,14 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
             ),
             decoration: BoxDecoration(
               color: widget.isActive
-                  ? const Color(0x16FFFFFF)
-                  : (_hovered ? const Color(0x0DFFFFFF) : Colors.transparent),
-              borderRadius: Radii.pill,
-              border: widget.outlined
+                  ? colors.nileLight.withValues(alpha: 0.14)
+                  : (_hovered ? const Color(0x0FF4F3EC) : Colors.transparent),
+              borderRadius: Radii.control,
+              border: widget.outlined || widget.isActive
                   ? Border.all(
-                      color: _hovered || widget.isActive
-                          ? colors.lineStrong
-                          : colors.line,
+                      color: widget.isActive
+                          ? colors.nileLight.withValues(alpha: 0.45)
+                          : (_hovered ? colors.lineStrong : colors.line),
                     )
                   : null,
             ),
@@ -356,7 +356,7 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
                   ? EdgeInsets.zero
                   : const EdgeInsets.symmetric(vertical: 10),
               foregroundDecoration: BoxDecoration(
-                borderRadius: widget.pill ? Radii.pill : Radii.control,
+                borderRadius: Radii.control,
                 border: Border.all(
                   color: _focused ? colors.nileLight : Colors.transparent,
                   width: 2,

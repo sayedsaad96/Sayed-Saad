@@ -138,15 +138,19 @@ class _StageTransition extends StatefulWidget {
 class _StageTransitionState extends State<_StageTransition> {
   late final CurvedAnimation _fade = CurvedAnimation(
     parent: widget.animation,
-    curve: const Interval(0, 0.7, curve: Curves.easeOut),
+    curve: const Interval(0, 0.72, curve: Curves.easeOut),
   );
   late final CurvedAnimation _rise = CurvedAnimation(
     parent: widget.animation,
     curve: MotionTokens.decelerate,
   );
   late final Animation<Offset> _offset = Tween<Offset>(
-    begin: const Offset(0, 0.035),
+    begin: const Offset(0, 0.025),
     end: Offset.zero,
+  ).animate(_rise);
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.99,
+    end: 1.0,
   ).animate(_rise);
 
   @override
@@ -161,7 +165,14 @@ class _StageTransitionState extends State<_StageTransition> {
     if (motionReduced(context)) return widget.child;
     return FadeTransition(
       opacity: _fade,
-      child: SlideTransition(position: _offset, child: widget.child),
+      child: SlideTransition(
+        position: _offset,
+        child: ScaleTransition(
+          scale: _scale,
+          alignment: Alignment.topCenter,
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

@@ -162,7 +162,7 @@ class _DrawnLineState extends State<DrawnLine>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          final t = _controller.value;
+          final t = MotionTokens.decelerate.transform(_controller.value);
           return Transform.scale(
             scaleX: widget.axis == Axis.horizontal ? t : 1,
             scaleY: widget.axis == Axis.horizontal ? 1 : t,
