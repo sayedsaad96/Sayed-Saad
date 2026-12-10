@@ -9,6 +9,8 @@ Bilingual (English LTR & Arabic RTL) personal portfolio built with Flutter Web, 
 - `/work/:slug` — Individual project case study (`talia-quran`, `annex-group`, `taskloom`, `talentedin`, `mini-business-os`)
 - Unknown paths — Bilingual 404 screen with navigation back to `/` and `/work`
 
+Cold loads such as `/#services` keep their fragment through the web URL strategy and scroll to the matching section after the first frame; route paths and query strings stay path-based.
+
 ## Local Development
 
 ```sh
@@ -44,8 +46,8 @@ No secrets are placed in `--dart-define` values because defines are compiled int
 |---|---|---|
 | `SITE_URL` | unset | No `<link rel="canonical">` or `og:url` emitted |
 | `CONTACT_ENDPOINT_URL` | unset | Defaults to the FormSubmit relay for `CONTACT_EMAIL` (see activation note below); the form is disabled only when no explicit endpoint is set and `CONTACT_EMAIL` is empty |
-| `CONTACT_EMAIL` | `elsayed.saad2014@feps.edu.eg` | Email link and copy button hidden when explicitly set to `""`; with no explicit endpoint the inquiry form is disabled too |
-| `WHATSAPP_NUMBER` | unset | Hidden; expects digits only (7–15 digits, opened as `https://wa.me/...`) |
+| `CONTACT_EMAIL` | `sayedsaad.dev@gmail.com` | Email link and copy button hidden when explicitly set to `""`; with no explicit endpoint the inquiry form is disabled too |
+| `WHATSAPP_NUMBER` | `201114475758` | Hidden when explicitly set to `""`; expects digits only (7–15 digits, opened as `https://wa.me/...`) |
 | `LINKEDIN_URL` | `https://linkedin.com/in/sayed-saad-173642365` | Hidden when empty |
 | `GITHUB_URL` | `https://github.com/sayedsaad96/` | Hidden when empty |
 | `GOOGLE_PLAY_URL` | `https://play.google.com/store/apps/developer?id=El-Sayed+Saad` | Hidden when empty |
@@ -57,7 +59,7 @@ Invalid values (for example non-`https://` URLs or non-digit WhatsApp numbers) f
 
 ### One-Time Activation (default FormSubmit relay)
 
-With no explicit `CONTACT_ENDPOINT_URL`, submissions are relayed by [FormSubmit](https://formsubmit.co) to `CONTACT_EMAIL` at `https://formsubmit.co/ajax/<email>`. FormSubmit requires a **one-time activation per address**: the first submission is rejected with `{"success": "false", "message": "This form needs Activation..."}` and FormSubmit emails an **Activate Form** link to `CONTACT_EMAIL`. Open that email (check spam/junk for university addresses) and click the link once — submissions are delivered to that inbox from then on, with the visitor set as `_replyto` so replies go straight to them. To trigger the activation email on demand, submit the inquiry form once. Until activation completes, the UI shows the error banner with **Retry** plus a **Send by email instead** fallback that opens a prefilled `mailto:` draft to `CONTACT_EMAIL`, so no inquiry is lost.
+With no explicit `CONTACT_ENDPOINT_URL`, submissions are relayed by [FormSubmit](https://formsubmit.co) to `CONTACT_EMAIL` at `https://formsubmit.co/ajax/<email>`. FormSubmit requires a **one-time activation per address**: the first submission is rejected with `{"success": "false", "message": "This form needs Activation..."}` and FormSubmit emails an **Activate Form** link to `CONTACT_EMAIL`. Open that email (check spam/junk if it does not arrive) and click the link once — submissions are delivered to that inbox from then on, with the visitor set as `_replyto` so replies go straight to them. To trigger the activation email on demand, submit the inquiry form once. Until activation completes, the UI shows the error banner with **Retry** plus **Send by email instead** and **Send via WhatsApp instead** fallbacks that open prefilled drafts to the owner, so no inquiry is lost.
 
 ## Contact Endpoint Contract
 

@@ -64,7 +64,10 @@ class SiteConfig {
           ? (formSubmitEndpointFor(email)?.toString() ?? '')
           : endpoint,
       contactEmail: email,
-      whatsappNumber: const String.fromEnvironment('WHATSAPP_NUMBER'),
+      whatsappNumber: const String.fromEnvironment(
+        'WHATSAPP_NUMBER',
+        defaultValue: defaultWhatsappNumber,
+      ),
       linkedinUrl: const String.fromEnvironment(
         'LINKEDIN_URL',
         defaultValue: defaultLinkedinUrl,
@@ -104,7 +107,7 @@ class SiteConfig {
     String siteUrl = '',
     String contactEndpointUrl = '',
     String contactEmail = defaultContactEmail,
-    String whatsappNumber = '',
+    String whatsappNumber = defaultWhatsappNumber,
     String linkedinUrl = defaultLinkedinUrl,
     String githubUrl = defaultGithubUrl,
     String googlePlayUrl = defaultGooglePlayUrl,
@@ -135,7 +138,8 @@ class SiteConfig {
     );
   }
 
-  static const String defaultContactEmail = 'elsayed.saad2014@feps.edu.eg';
+  static const String defaultContactEmail = 'sayedsaad.dev@gmail.com';
+  static const String defaultWhatsappNumber = '201114475758';
   static const String defaultLinkedinUrl =
       'https://linkedin.com/in/sayed-saad-173642365';
   static const String defaultGithubUrl = 'https://github.com/sayedsaad96/';
@@ -166,6 +170,9 @@ class SiteConfig {
 
   Uri? get emailUri =>
       contactEmail == null ? null : Uri.parse('mailto:$contactEmail');
+
+  String? get whatsappDisplayNumber =>
+      whatsappNumber == null ? null : '+$whatsappNumber';
 
   Uri? get whatsappUri => whatsappNumber == null
       ? null

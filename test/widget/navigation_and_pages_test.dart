@@ -193,4 +193,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('404'), findsNothing);
   });
+
+  testWidgets('Compact menu rows accept taps beyond the label text', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final router = createPortfolioRouter(
+      initialLocation: '/',
+      clockOverride: DateTime.utc(2026, 12, 4, 15, 30),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          localStorageProvider.overrideWithValue(
+            MemoryKeyValueStore(const <String, String>{
+              'sayed_saad_portfolio_locale': 'en',
+            }),
+          ),
+        ],
+        child: SayedPortfolioApp(router: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    final expertiseLabel = find.text('Expertise');
+    expect(expertiseLabel, findsOneWidget);
+    final rowCenterY = tester.getCenter(expertiseLabel).dy;
+    // Tap the trailing empty half of the row, well away from the text link.
+    await tester.tapAt(Offset(360, rowCenterY));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.fragment,
+      'expertise',
+    );
+    final expertiseTop = tester
+        .getTopLeft(find.text('Capabilities proven in shipped code.'))
+        .dy;
+    expect(expertiseTop, lessThan(844));
+  });
 }

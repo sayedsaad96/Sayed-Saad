@@ -28,6 +28,12 @@ String localizedStatusLabel(AppLocalizations l10n, Project project) {
   };
 }
 
+/// A release date only exists once a project ships. In-development work uses
+/// the status pill as its single state marker instead of repeating the same
+/// words in an "updated" field.
+bool projectHasReleaseDate(Project project) =>
+    project.status != ProjectStatus.inDevelopment;
+
 /// Shared-element tag of a project's lead screenshot, so it can fly from any
 /// showcase plate onto the case study page.
 String projectHeroTag(String slug) => 'project-screen-$slug';
@@ -58,10 +64,11 @@ class _ProjectMeta extends StatelessWidget {
           label: localizedStatusLabel(l10n, project),
           isSand: project.status == ProjectStatus.published,
         ),
-        Text(
-          project.lastUpdated.of(context),
-          style: type.label14.copyWith(color: colors.textMuted),
-        ),
+        if (projectHasReleaseDate(project))
+          Text(
+            project.lastUpdated.of(context),
+            style: type.label14.copyWith(color: colors.textMuted),
+          ),
       ],
     );
   }
@@ -348,10 +355,11 @@ class FeaturedTaliaPlate extends StatelessWidget {
                         label: l10n.caseStudyFactsPlatforms,
                         value: platformText,
                       ),
-                      (
-                        label: l10n.caseStudyFactsUpdated,
-                        value: project.lastUpdated.of(context),
-                      ),
+                      if (projectHasReleaseDate(project))
+                        (
+                          label: l10n.caseStudyFactsUpdated,
+                          value: project.lastUpdated.of(context),
+                        ),
                     ],
                   ),
                   const SizedBox(height: Spacing.md),

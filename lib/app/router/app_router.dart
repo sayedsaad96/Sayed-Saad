@@ -10,6 +10,7 @@ import 'package:sayed_saad_portfolio/core/design/motion/motion_scope.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/locale_controller.dart';
+import 'package:sayed_saad_portfolio/core/web/browser_location.dart';
 import 'package:sayed_saad_portfolio/core/web/document_meta.dart';
 import 'package:sayed_saad_portfolio/features/home/home_page.dart';
 import 'package:sayed_saad_portfolio/features/not_found/not_found_page.dart';
@@ -58,8 +59,13 @@ GoRouter createPortfolioRouter({
     initialLocation:
         initialLocation ??
         (kIsWeb
-            ? initialLocationFrom(Uri.base, basePath: effectiveBasePath)
+            ? initialLocationFrom(readBrowserUri(), basePath: effectiveBasePath)
             : '/'),
+    // Flutter web's default route name is the platform's path and query with
+    // any `#fragment` deliberately removed. On web the address bar is the
+    // source of truth for the initial location, so use the value built above
+    // (which keeps the fragment) instead of the platform default.
+    overridePlatformDefaultLocation: kIsWeb,
     routes: <RouteBase>[
       GoRoute(
         path: '/',

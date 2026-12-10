@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +50,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   String? _activeSection;
   double? _lastTrackedOffset;
+  Timer? _sectionSettleTimer;
 
   @override
   void initState() {
@@ -116,6 +119,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         (offset - last).abs() < 24 &&
         offset > 0 &&
         offset < position.maxScrollExtent - 1) {
+      // Measured positions can cross a section boundary in the last few
+      // pixels of an eased scroll or a wheel flick. Re-check once the page
+      // has come to rest so the navigation never highlights the section
+      // before the one on screen.
+      _settleActiveSection();
       return;
     }
     _lastTrackedOffset = offset;
@@ -129,6 +137,16 @@ class _HomePageState extends ConsumerState<HomePage> {
       if (depth != null && depth <= threshold) next = fragment;
     }
     if (next != _activeSection) setState(() => _activeSection = next);
+  }
+
+  void _settleActiveSection() {
+    if (_sectionSettleTimer?.isActive ?? false) return;
+    _sectionSettleTimer = Timer(const Duration(milliseconds: 160), () {
+      _sectionSettleTimer = null;
+      if (!mounted || !_scrollController.hasClients) return;
+      _lastTrackedOffset = null;
+      _trackActiveSection();
+    });
   }
 
   /// Lands the section just under the floating header rather than at the
@@ -173,6 +191,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   void dispose() {
+    _sectionSettleTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }

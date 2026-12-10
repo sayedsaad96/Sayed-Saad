@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sayed_saad_portfolio/app/router/app_base_path.dart';
 import 'package:sayed_saad_portfolio/app/router/fragment_scroll_controller.dart';
 import 'package:sayed_saad_portfolio/core/design/motion.dart';
+import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/locale_controller.dart';
 import 'package:sayed_saad_portfolio/core/widgets/cairo_clock.dart';
@@ -110,6 +111,7 @@ class _ShellChromeState extends ConsumerState<ShellChrome> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
     final locale = ref.watch(localeControllerProvider);
     final snapshot = _telemetry.snapshot;
     final logicalPath = logicalPathFrom(
@@ -198,6 +200,41 @@ class _ShellChromeState extends ConsumerState<ShellChrome> {
                 child: ExcludeSemantics(
                   excluding: _menuMounted,
                   child: widget.child,
+                ),
+              ),
+              // When the bar condenses, dim the strip of page visible above
+              // and around the floating capsule so bright screenshots do not
+              // cut across the top edge of the viewport.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height:
+                    LayoutTokens.headerHeight +
+                    Spacing.lg +
+                    MediaQuery.paddingOf(context).top,
+                child: IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: snapshot.isScrolled ? 1 : 0,
+                    duration: motionReduced(context)
+                        ? Duration.zero
+                        : MotionTokens.base,
+                    curve: MotionTokens.easeOut,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[
+                            colors.nightDeep,
+                            colors.nightDeep,
+                            colors.nightDeep.withValues(alpha: 0),
+                          ],
+                          stops: const <double>[0, 0.42, 1],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               Positioned(

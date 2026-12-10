@@ -680,6 +680,11 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
     if (status == AnimationStatus.dismissed) widget.onClosed();
   }
 
+  void _select(NavDestination destination) {
+    widget.onClose();
+    destination.onTap();
+  }
+
   @override
   void dispose() {
     for (final animation in _itemReveals) {
@@ -699,13 +704,14 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
     final type = PortfolioTypography.of(context);
     final tier = LayoutTier.fromWidth(MediaQuery.sizeOf(context).width);
     final topInset = MediaQuery.paddingOf(context).top;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     // The top row lands exactly where the floating bar's own wordmark and
     // menu toggle sit, so the two appear to trade places rather than jump.
     final insets = EdgeInsets.fromLTRB(
       tier.gutter,
       topInset + 2 + Spacing.sm + 4 + Spacing.sm,
       tier.gutter,
-      Spacing.xl,
+      bottomInset + Spacing.xl,
     );
 
     return Positioned.fill(
@@ -776,50 +782,61 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
                                   )
                                     _OverlayLink(
                                       animation: _itemReveals[i],
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            bottom: BorderSide(
-                                              color: colors.line,
+                                      child: MouseRegion(
+                                        cursor: SystemMouseCursors.click,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              _select(widget.destinations[i]),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              border: Border(
+                                                bottom: BorderSide(
+                                                  color: colors.line,
+                                                ),
+                                              ),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: Spacing.xs,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  '0${i + 1}',
+                                                  style: type.telemetry(
+                                                    color:
+                                                        widget
+                                                            .destinations[i]
+                                                            .isActive
+                                                        ? colors.nileLight
+                                                        : colors.textMuted,
+                                                  ),
+                                                ),
+                                                const SizedBox(
+                                                  width: Spacing.md,
+                                                ),
+                                                Expanded(
+                                                  child: PortfolioTextLink(
+                                                    label: widget
+                                                        .destinations[i]
+                                                        .label,
+                                                    textStyle: type
+                                                        .responsiveDisplayMd(
+                                                          tier,
+                                                        ),
+                                                    isActive: widget
+                                                        .destinations[i]
+                                                        .isActive,
+                                                    dense: true,
+                                                    showArrow: true,
+                                                    onTap: () => _select(
+                                                      widget.destinations[i],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: Spacing.xs,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Text(
-                                              '0${i + 1}',
-                                              style: type.telemetry(
-                                                color:
-                                                    widget
-                                                        .destinations[i]
-                                                        .isActive
-                                                    ? colors.nileLight
-                                                    : colors.textMuted,
-                                              ),
-                                            ),
-                                            const SizedBox(width: Spacing.md),
-                                            Expanded(
-                                              child: PortfolioTextLink(
-                                                label: widget
-                                                    .destinations[i]
-                                                    .label,
-                                                textStyle: type
-                                                    .responsiveDisplayMd(tier),
-                                                isActive: widget
-                                                    .destinations[i]
-                                                    .isActive,
-                                                showArrow: true,
-                                                onTap: () {
-                                                  widget.onClose();
-                                                  widget.destinations[i]
-                                                      .onTap();
-                                                },
-                                              ),
-                                            ),
-                                          ],
                                         ),
                                       ),
                                     ),

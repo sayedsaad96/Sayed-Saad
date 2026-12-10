@@ -11,8 +11,9 @@ void main() {
       expect(config.siteUrl, isNull);
       expect(config.contactEndpointUrl, isNull);
       expect(config.isContactFormEnabled, isFalse);
-      expect(config.whatsappNumber, isNull);
-      expect(config.whatsappUri, isNull);
+      expect(config.whatsappNumber, SiteConfig.defaultWhatsappNumber);
+      expect(config.whatsappDisplayNumber, '+201114475758');
+      expect(config.whatsappUri?.toString(), 'https://wa.me/201114475758');
       expect(config.cvUrl, isNull);
       expect(config.analyticsEndpointUrl, isNull);
       expect(config.isAnalyticsEnabled, isFalse);
@@ -26,6 +27,7 @@ void main() {
   test('Empty strings hide default public channels cleanly', () {
     final config = SiteConfig.fromRaw(
       contactEmail: '',
+      whatsappNumber: '',
       linkedinUrl: '   ',
       githubUrl: '',
       googlePlayUrl: '',
@@ -33,6 +35,9 @@ void main() {
 
     expect(config.contactEmail, isNull);
     expect(config.emailUri, isNull);
+    expect(config.whatsappNumber, isNull);
+    expect(config.whatsappDisplayNumber, isNull);
+    expect(config.whatsappUri, isNull);
     expect(config.linkedinUrl, isNull);
     expect(config.githubUrl, isNull);
     expect(config.googlePlayUrl, isNull);

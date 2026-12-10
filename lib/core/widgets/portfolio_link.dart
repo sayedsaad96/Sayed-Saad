@@ -196,6 +196,7 @@ class PortfolioTextLink extends ConsumerStatefulWidget {
     this.showArrow = false,
     this.isActive = false,
     this.pill = false,
+    this.dense = false,
     this.outlined = false,
     this.textStyle,
     this.semanticLabel,
@@ -209,6 +210,10 @@ class PortfolioTextLink extends ConsumerStatefulWidget {
   final bool showArrow;
   final bool isActive;
   final bool pill;
+
+  /// Trims the vertical breathing room while keeping the 44 px hit target,
+  /// so long link lists can fit a short viewport without scrolling.
+  final bool dense;
 
   /// Gives a [pill] link a hairline edge, for chips set on open ground
   /// rather than inside the navigation bar.
@@ -352,7 +357,7 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
             widthFactor: 1,
             child: AnimatedContainer(
               duration: duration,
-              padding: widget.pill
+              padding: widget.pill || widget.dense
                   ? EdgeInsets.zero
                   : const EdgeInsets.symmetric(vertical: 10),
               foregroundDecoration: BoxDecoration(

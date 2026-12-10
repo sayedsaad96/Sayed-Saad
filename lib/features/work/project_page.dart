@@ -91,12 +91,13 @@ class ProjectPage extends ConsumerWidget {
                             label: localizedStatusLabel(l10n, project),
                             isSand: project.status == ProjectStatus.published,
                           ),
-                          Text(
-                            project.lastUpdated.of(context),
-                            style: type.label14.copyWith(
-                              color: colors.textMuted,
+                          if (projectHasReleaseDate(project))
+                            Text(
+                              project.lastUpdated.of(context),
+                              style: type.label14.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ],
@@ -945,10 +946,11 @@ class _CaseStudyFacts extends StatelessWidget {
                     .map((platform) => bidiIsolate(platform.of(context)))
                     .join(' · '),
               ),
-              (
-                label: l10n.caseStudyFactsUpdated,
-                value: project.lastUpdated.of(context),
-              ),
+              if (projectHasReleaseDate(project))
+                (
+                  label: l10n.caseStudyFactsUpdated,
+                  value: project.lastUpdated.of(context),
+                ),
             ],
           ),
           const SizedBox(height: Spacing.md),

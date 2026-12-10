@@ -72,6 +72,12 @@ class SiteFooter extends ConsumerWidget {
           externalUri: config.googlePlayUrl,
           showArrow: true,
         ),
+      if (config.whatsappUri != null)
+        PortfolioTextLink(
+          label: l10n.linkWhatsApp,
+          externalUri: config.whatsappUri,
+          showArrow: true,
+        ),
       PortfolioTextLink(
         label: l10n.languageToggleLabel,
         semanticLabel: l10n.languageToggleSemantic,
