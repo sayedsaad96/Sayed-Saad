@@ -114,7 +114,7 @@ void main() {
   group('inquiryMailtoUri', () {
     test('builds a prefilled, fully encoded draft to the owner', () {
       final uri = inquiryMailtoUri(
-        recipientEmail: 'elsayed.saad2014@feps.edu.eg',
+        recipientEmail: 'sayedsaad.dev@gmail.com',
         name: ' Nadia Mansour ',
         email: 'nadia@company.com',
         projectTypeLabel: 'Mobile app',
@@ -122,7 +122,7 @@ void main() {
       );
 
       expect(uri.scheme, 'mailto');
-      expect(uri.path, 'elsayed.saad2014@feps.edu.eg');
+      expect(uri.path, 'sayedsaad.dev@gmail.com');
       // No literal spaces/newlines may leak into the URI itself.
       expect(uri.toString(), isNot(contains(' ')));
       expect(uri.toString(), isNot(contains('\n')));
@@ -136,6 +136,31 @@ void main() {
       expect(body, contains('Project type: Mobile app'));
       expect(body, contains('Need a bilingual Flutter app.'));
       expect(body, contains('Second line.'));
+    });
+  });
+
+  group('inquiryWhatsappUri', () {
+    test('builds a prefilled wa.me link with encoded inquiry details', () {
+      final uri = inquiryWhatsappUri(
+        whatsappNumber: '201114475758',
+        name: ' Nadia Mansour ',
+        email: 'nadia@company.com',
+        projectTypeLabel: 'Mobile app',
+        message: 'Need a bilingual Flutter app.\nSecond line.',
+      );
+
+      expect(uri.scheme, 'https');
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/201114475758');
+      expect(uri.toString(), isNot(contains(' ')));
+      expect(uri.toString(), isNot(contains('\n')));
+
+      final text = uri.queryParameters['text']!;
+      expect(text, contains('Nadia Mansour'));
+      expect(text, contains('Mobile app'));
+      expect(text, contains('Email: nadia@company.com'));
+      expect(text, contains('Need a bilingual Flutter app.'));
+      expect(text, contains('Second line.'));
     });
   });
 }

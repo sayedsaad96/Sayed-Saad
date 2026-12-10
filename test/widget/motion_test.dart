@@ -180,6 +180,7 @@ void main() {
           const Column(
             children: [
               HeroReveal(child: Text('hero')),
+              MaskedLineReveal(child: Text('masked')),
               ScrollReveal(index: 2, child: Text('scroll')),
             ],
           ),
@@ -188,6 +189,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('hero'), findsOneWidget);
+      expect(find.text('masked'), findsOneWidget);
       expect(find.text('scroll'), findsOneWidget);
       expect(_stageTransforms(), findsNothing);
       expect(

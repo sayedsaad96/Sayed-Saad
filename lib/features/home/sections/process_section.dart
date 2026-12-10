@@ -8,9 +8,8 @@ import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/content/data/site_content.dart';
 import 'package:sayed_saad_portfolio/features/content/domain/content_models.dart';
 
-/// The working process as a timeline: the rule draws itself when it enters
-/// the page and the step nodes pop onto it in sequence. It runs across the
-/// page on wide layouts and down the reading edge on narrow ones.
+/// Working process as a blueprint timeline: self-drawing track, spring-popped
+/// nodes, and interactive step numerals that illuminate on hover.
 class ProcessSection extends StatelessWidget {
   const ProcessSection({super.key, this.sectionKey});
 
@@ -34,6 +33,7 @@ class ProcessSection extends StatelessWidget {
             children: [
               ScrollReveal(
                 child: SectionHeader(
+                  indexLabel: '05',
                   eyebrow: l10n.sectionProcessEyebrow,
                   title: l10n.sectionProcessTitle,
                   lead: l10n.sectionProcessLead,
@@ -52,7 +52,6 @@ class ProcessSection extends StatelessWidget {
   }
 }
 
-/// Four steps across the page, each hanging under its own node.
 class _HorizontalTimeline extends StatelessWidget {
   const _HorizontalTimeline({required this.steps});
 
@@ -67,7 +66,6 @@ class _HorizontalTimeline extends StatelessWidget {
           height: 24,
           child: Stack(
             children: [
-              // The rule starts and ends at the first and last node.
               PositionedDirectional(
                 start: 7,
                 end: 7,
@@ -103,7 +101,6 @@ class _HorizontalTimeline extends StatelessWidget {
   }
 }
 
-/// The steps stacked down a rule on the reading edge.
 class _VerticalTimeline extends StatelessWidget {
   const _VerticalTimeline({required this.steps});
 
@@ -127,7 +124,6 @@ class _VerticalTimeline extends StatelessWidget {
                       _TimelineNode(index: i),
                       if (i < steps.length - 1) ...[
                         const SizedBox(height: Spacing.sm),
-                        // Centred under the node, which is 14 wide.
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsetsDirectional.only(
@@ -155,62 +151,88 @@ class _VerticalTimeline extends StatelessWidget {
   }
 }
 
-/// A step number set as a large outline: it gives the sequence its rhythm
-/// without competing with the titles.
-class _ProcessStep extends StatelessWidget {
+class _ProcessStep extends StatefulWidget {
   const _ProcessStep({required this.step, required this.numberSize});
 
   final ProcessStep step;
   final double numberSize;
 
   @override
+  State<_ProcessStep> createState() => _ProcessStepState();
+}
+
+class _ProcessStepState extends State<_ProcessStep> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+    final duration = reduced ? Duration.zero : MotionTokens.quick;
+
     final outline = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = colors.textSecondary.withValues(alpha: 0.9);
+      ..strokeWidth = 1.6
+      ..color = _hovered
+          ? colors.sand
+          : colors.nileLight.withValues(alpha: 0.72);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          label: step.number,
-          excludeSemantics: true,
-          child: MediaQuery.withNoTextScaling(
-            child: Text(
-              step.number,
-              style: type.displayXl.copyWith(
-                fontSize: numberSize,
-                height: 1,
-                letterSpacing: -0.04 * numberSize,
-                foreground: outline,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: duration,
+        curve: MotionTokens.easeOut,
+        padding: const EdgeInsets.all(Spacing.md),
+        decoration: BoxDecoration(
+          color: _hovered
+              ? colors.nightRaised.withValues(alpha: 0.9)
+              : Colors.transparent,
+          borderRadius: Radii.card,
+          border: Border.all(
+            color: _hovered ? colors.lineStrong : Colors.transparent,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              label: widget.step.number,
+              excludeSemantics: true,
+              child: MediaQuery.withNoTextScaling(
+                child: Text(
+                  widget.step.number,
+                  style: type.displayXl.copyWith(
+                    fontSize: widget.numberSize,
+                    height: 1,
+                    letterSpacing: -0.04 * widget.numberSize,
+                    foreground: outline,
+                  ),
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: Spacing.md),
+            Semantics(
+              header: true,
+              headingLevel: 3,
+              child: Text(
+                widget.step.title.of(context),
+                style: type.heading24.copyWith(color: colors.textPrimary),
+              ),
+            ),
+            const SizedBox(height: Spacing.xs),
+            Text(
+              widget.step.description.of(context),
+              style: type.body16.copyWith(color: colors.textSecondary),
+            ),
+          ],
         ),
-        const SizedBox(height: Spacing.md),
-        Semantics(
-          header: true,
-          headingLevel: 3,
-          child: Text(
-            step.title.of(context),
-            style: type.heading24.copyWith(color: colors.textPrimary),
-          ),
-        ),
-        const SizedBox(height: Spacing.xs),
-        Text(
-          step.description.of(context),
-          style: type.body16.copyWith(color: colors.textSecondary),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// A node that pops onto the rule once the timeline scrolls into view. Each
-/// node waits for its own beat inside the shared drawing duration.
 class _TimelineNode extends StatefulWidget {
   const _TimelineNode({required this.index});
 
@@ -253,7 +275,6 @@ class _TimelineNodeState extends State<_TimelineNode>
   Widget build(BuildContext context) {
     final colors = PortfolioColors.of(context);
 
-    // A ring in the section ground hides the rule where the node sits.
     final node = Container(
       width: 14,
       height: 14,

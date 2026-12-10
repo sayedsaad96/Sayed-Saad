@@ -40,6 +40,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   ScrollController? _ownedScrollController;
   ShellTelemetry? _telemetry;
   bool _publishScheduled = false;
+  Locale? _lastLocale;
+  double? _pendingLocaleScrollFraction;
 
   ScrollController get _effectiveController {
     return widget.scrollController ??
@@ -57,6 +59,28 @@ class _AppShellState extends ConsumerState<AppShell> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _telemetry ??= ShellScope.maybeOf(context);
+    final currentLocale = Localizations.localeOf(context);
+    if (_lastLocale != null && _lastLocale != currentLocale) {
+      final controller = _effectiveController;
+      if (controller.hasClients && controller.position.maxScrollExtent > 0) {
+        final pixels = controller.position.pixels;
+        if (pixels > 80) {
+          _pendingLocaleScrollFraction =
+              (pixels / controller.position.maxScrollExtent).clamp(0.0, 1.0);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            final fraction = _pendingLocaleScrollFraction;
+            _pendingLocaleScrollFraction = null;
+            if (fraction == null || !controller.hasClients) return;
+            final max = controller.position.maxScrollExtent;
+            if (max > 0) {
+              controller.jumpTo((fraction * max).clamp(0.0, max));
+            }
+          });
+        }
+      }
+    }
+    _lastLocale = currentLocale;
     _schedulePublish();
   }
 

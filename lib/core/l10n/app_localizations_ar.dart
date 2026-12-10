@@ -332,6 +332,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactEmailCopied => 'تم نسخ البريد الإلكتروني';
 
   @override
+  String get contactWhatsappLabel => 'WhatsApp';
+
+  @override
+  String get contactCopyWhatsappButton => 'نسخ الرقم';
+
+  @override
+  String get contactWhatsappCopied => 'تم نسخ الرقم';
+
+  @override
   String get contactFormTitle => 'طلب مشروع';
 
   @override
@@ -352,7 +361,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactFormDisabledNotice =>
-      'نموذج الإرسال المباشر معطّل حالياً لعدم ربط نقطة استقبال على هذه النسخة. يمكنك التواصل مباشرة عبر البريد الإلكتروني أو LinkedIn.';
+      'نموذج الإرسال المباشر معطّل حالياً لعدم ربط نقطة استقبال على هذه النسخة. يمكنك التواصل مباشرة عبر البريد الإلكتروني أو WhatsApp أو LinkedIn.';
 
   @override
   String get contactFieldNameLabel => 'الاسم';
@@ -414,13 +423,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactErrorBody =>
-      'حدث خلل أثناء إرسال النموذج. يرجى المحاولة مرة أخرى أو المراسلة عبر البريد الإلكتروني مباشرة.';
+      'حدث خلل أثناء إرسال النموذج. يرجى المحاولة مرة أخرى أو المراسلة مباشرة عبر البريد الإلكتروني أو WhatsApp.';
 
   @override
   String get contactRetryButton => 'إعادة المحاولة';
 
   @override
   String get contactEmailInsteadButton => 'أرسل عبر البريد الإلكتروني';
+
+  @override
+  String get contactWhatsappInsteadButton => 'أرسل عبر WhatsApp';
 
   @override
   String get projectTypeMobile => 'تطبيق جوال';

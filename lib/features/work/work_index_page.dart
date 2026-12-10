@@ -5,20 +5,32 @@ import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
+import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
 import 'package:sayed_saad_portfolio/core/widgets/app_shell.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/work/data/projects.dart';
 import 'package:sayed_saad_portfolio/features/work/domain/project.dart';
 import 'package:sayed_saad_portfolio/features/work/widgets/project_plate.dart';
 
-/// Every project on one page: the title at page scale, then the published
-/// work and the work in progress, each led by its most complete card.
-class WorkIndexPage extends StatelessWidget {
+enum _WorkFilter { all, published, inDevelopment }
+
+/// Every project on one page with interactive status filtering and bespoke
+/// architectural plates matching the editorial voice of the home showcase.
+class WorkIndexPage extends StatefulWidget {
   const WorkIndexPage({super.key});
+
+  @override
+  State<WorkIndexPage> createState() => _WorkIndexPageState();
+}
+
+class _WorkIndexPageState extends State<WorkIndexPage> {
+  _WorkFilter _filter = _WorkFilter.all;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final reduced = motionReduced(context);
 
     final published = portfolioProjects
         .where((project) => project.status == ProjectStatus.published)
@@ -26,6 +38,11 @@ class WorkIndexPage extends StatelessWidget {
     final inDevelopment = portfolioProjects
         .where((project) => project.status == ProjectStatus.inDevelopment)
         .toList();
+
+    final showPublished =
+        _filter == _WorkFilter.all || _filter == _WorkFilter.published;
+    final showInDevelopment =
+        _filter == _WorkFilter.all || _filter == _WorkFilter.inDevelopment;
 
     void open(String slug) => context.pushApp('/work/$slug');
 
@@ -36,17 +53,26 @@ class WorkIndexPage extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final tier = LayoutTier.fromWidth(constraints.maxWidth);
+            final compact = tier == LayoutTier.compact;
+
             final featured = published.firstWhere(
               (project) => project.slug == 'talia-quran',
               orElse: () => published.first,
             );
+            final annex = findProjectBySlug('annex-group');
             final rest = published
-                .where((project) => project.slug != featured.slug)
+                .where(
+                  (project) =>
+                      project.slug != featured.slug &&
+                      project.slug != 'annex-group',
+                )
                 .toList();
 
-            final Widget grid;
-            if (tier == LayoutTier.compact) {
-              grid = Column(
+            final Widget restGrid;
+            if (rest.isEmpty) {
+              restGrid = const SizedBox.shrink();
+            } else if (compact) {
+              restGrid = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < rest.length; i++) ...[
@@ -68,7 +94,7 @@ class WorkIndexPage extends StatelessWidget {
                       child: _restTile(
                         rest[j],
                         j,
-                        split: tier == LayoutTier.expanded,
+                        split: (constraints.maxWidth - Spacing.lg) / 2 >= 560,
                         open: open,
                       ),
                     ),
@@ -83,7 +109,7 @@ class WorkIndexPage extends StatelessWidget {
                   ),
                 );
               }
-              grid = Column(
+              restGrid = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < rows.length; i++) ...[
@@ -107,35 +133,95 @@ class WorkIndexPage extends StatelessWidget {
                     headingLevel: 1,
                   ),
                 ),
-                const SizedBox(height: Spacing.xxxl),
-                _GroupHeading(label: l10n.workGroupPublished),
                 const SizedBox(height: Spacing.xl),
-                ScrollReveal(
-                  child: FeaturedTaliaPlate(
-                    project: featured,
-                    heroTag: projectHeroTag(featured.slug),
-                    onOpenCaseStudy: () => open(featured.slug),
+                Wrap(
+                  spacing: Spacing.xs,
+                  runSpacing: Spacing.xs,
+                  children: [
+                    _FilterTab(
+                      label: l10n.navAllProjects,
+                      count: portfolioProjects.length,
+                      selected: _filter == _WorkFilter.all,
+                      onTap: () => setState(() => _filter = _WorkFilter.all),
+                    ),
+                    _FilterTab(
+                      label: l10n.workPublishedLabel,
+                      count: published.length,
+                      selected: _filter == _WorkFilter.published,
+                      onTap: () =>
+                          setState(() => _filter = _WorkFilter.published),
+                    ),
+                    _FilterTab(
+                      label: l10n.workInDevelopmentLabel,
+                      count: inDevelopment.length,
+                      selected: _filter == _WorkFilter.inDevelopment,
+                      onTap: () =>
+                          setState(() => _filter = _WorkFilter.inDevelopment),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Spacing.xl),
+                AnimatedSwitcher(
+                  duration: reduced ? Duration.zero : MotionTokens.base,
+                  switchInCurve: MotionTokens.decelerate,
+                  child: Column(
+                    key: ValueKey<_WorkFilter>(_filter),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showPublished) ...[
+                        _GroupHeading(
+                          label: l10n.workGroupPublished,
+                          count: published.length,
+                        ),
+                        const SizedBox(height: Spacing.xl),
+                        FeaturedTaliaPlate(
+                          project: featured,
+                          indexLabel: '01',
+                          heroTag: projectHeroTag(featured.slug),
+                          onOpenCaseStudy: () => open(featured.slug),
+                        ),
+                        if (annex != null) ...[
+                          const SizedBox(height: Spacing.xl),
+                          AnnexEditorialPlate(
+                            project: annex,
+                            indexLabel: '02',
+                            heroTag: projectHeroTag(annex.slug),
+                            onOpenCaseStudy: () => open(annex.slug),
+                          ),
+                        ],
+                        if (rest.isNotEmpty) ...[
+                          const SizedBox(height: Spacing.xl),
+                          restGrid,
+                        ],
+                      ],
+                      if (showPublished &&
+                          showInDevelopment &&
+                          inDevelopment.isNotEmpty)
+                        const SizedBox(height: Spacing.xxxl),
+                      if (showInDevelopment && inDevelopment.isNotEmpty) ...[
+                        _GroupHeading(
+                          label: l10n.workGroupInDevelopment,
+                          count: inDevelopment.length,
+                        ),
+                        const SizedBox(height: Spacing.xl),
+                        for (var i = 0; i < inDevelopment.length; i++)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: i > 0 ? Spacing.lg : 0,
+                            ),
+                            child: MiniOsBlueprintPlate(
+                              project: inDevelopment[i],
+                              indexLabel: '0${published.length + i + 1}',
+                              onOpenCaseStudy: () =>
+                                  open(inDevelopment[i].slug),
+                            ),
+                          ),
+                      ],
+                    ],
                   ),
                 ),
-                if (rest.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.lg),
-                  grid,
-                ],
-                if (inDevelopment.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.xxxl),
-                  _GroupHeading(label: l10n.workGroupInDevelopment),
-                  const SizedBox(height: Spacing.xl),
-                  for (var i = 0; i < inDevelopment.length; i++)
-                    ScrollReveal(
-                      index: i,
-                      child: ProjectTile(
-                        project: inDevelopment[i],
-                        split: tier == LayoutTier.expanded,
-                        heroTag: projectHeroTag(inDevelopment[i].slug),
-                        onOpenCaseStudy: () => open(inDevelopment[i].slug),
-                      ),
-                    ),
-                ],
+                const SizedBox(height: Spacing.lg),
+                Container(height: 1, color: colors.line),
               ],
             );
           },
@@ -150,23 +236,147 @@ class WorkIndexPage extends StatelessWidget {
     required bool split,
     required void Function(String slug) open,
   }) {
-    return ScrollReveal(
-      index: index,
-      child: ProjectTile(
+    final stageTint = project.slug == 'taskloom'
+        ? Palette.stageSage
+        : Palette.stageIndigo;
+    final idx = '0${index + 3}';
+    if (project.slug == 'taskloom') {
+      return SpreadProjectPlate(
         project: project,
-        split: split,
+        maxScreenshots: 2,
+        stageTint: stageTint,
+        indexLabel: idx,
         heroTag: projectHeroTag(project.slug),
         onOpenCaseStudy: () => open(project.slug),
+      );
+    }
+    return ProjectTile(
+      project: project,
+      split: split,
+      stageTint: stageTint,
+      indexLabel: idx,
+      heroTag: projectHeroTag(project.slug),
+      onOpenCaseStudy: () => open(project.slug),
+    );
+  }
+}
+
+class _FilterTab extends StatefulWidget {
+  const _FilterTab({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_FilterTab> createState() => _FilterTabState();
+}
+
+class _FilterTabState extends State<_FilterTab> {
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: '${widget.label} (${widget.count})',
+      excludeSemantics: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: AnimatedContainer(
+              duration: reduced ? Duration.zero : MotionTokens.quick,
+              curve: MotionTokens.easeOut,
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: widget.selected
+                    ? colors.sand
+                    : (_hovered
+                          ? colors.surface
+                          : colors.nightDeep.withValues(alpha: 0.65)),
+                borderRadius: Radii.control,
+                border: Border.all(
+                  color: widget.selected
+                      ? colors.sand
+                      : (_hovered ? colors.lineStrong : colors.line),
+                ),
+              ),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: Radii.control,
+                border: Border.all(
+                  color: _focused ? colors.nileLight : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      style: type.label14.copyWith(
+                        color: widget.selected
+                            ? colors.night
+                            : colors.textPrimary,
+                        fontWeight: widget.selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Spacing.xs),
+                  Text(
+                    bidiIsolate('0${widget.count}'),
+                    style: type.telemetry(
+                      color: widget.selected
+                          ? colors.night.withValues(alpha: 0.72)
+                          : colors.nileLight,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Ruled overline that opens a group of projects.
 class _GroupHeading extends StatelessWidget {
-  const _GroupHeading({required this.label});
+  const _GroupHeading({required this.label, required this.count});
 
   final String label;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +387,22 @@ class _GroupHeading extends StatelessWidget {
       children: [
         Container(height: 1, color: colors.line),
         const SizedBox(height: Spacing.md),
-        Text(label, style: type.overline().copyWith(color: colors.nileLight)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: type.overline().copyWith(color: colors.nileLight),
+              ),
+            ),
+            const SizedBox(width: Spacing.md),
+            Text(
+              bidiIsolate('0$count'),
+              style: type.telemetry(color: colors.textMuted),
+            ),
+          ],
+        ),
       ],
     );
   }

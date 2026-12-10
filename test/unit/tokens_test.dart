@@ -61,6 +61,10 @@ void main() {
       ('nightRaised', colors.nightRaised),
       ('surface', colors.surface),
       ('surfaceHover', colors.surfaceHover),
+      ('stageEmerald', Palette.stageEmerald),
+      ('stageSlate', Palette.stageSlate),
+      ('stageSage', Palette.stageSage),
+      ('stageIndigo', Palette.stageIndigo),
     ];
     final inks = <(String, Color)>[
       ('textPrimary', colors.textPrimary),

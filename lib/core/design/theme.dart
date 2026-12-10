@@ -12,7 +12,7 @@ ThemeData buildPortfolioTheme(Locale locale) {
 
   OutlineInputBorder inputBorder(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(14)),
+      borderRadius: Radii.control,
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -56,7 +56,7 @@ ThemeData buildPortfolioTheme(Locale locale) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: colors.night,
+      fillColor: colors.nightDeep.withValues(alpha: 0.7),
       labelStyle: type.label14.copyWith(color: colors.textSecondary),
       hintStyle: type.body16.copyWith(color: colors.textMuted),
       errorStyle: type.label14.copyWith(color: colors.errorOnForest),

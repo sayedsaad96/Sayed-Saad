@@ -32,21 +32,30 @@ abstract final class Palette {
   static const Color errorOnForest = Color(0xFFF3B5A8);
   static const Color successOnForest = Color(0xFF9EE3BE);
 
-  // Nile Noir canvas: page grounds, card fills and text inks.
-  static const Color night = Color(0xFF06120E);
-  static const Color nightDeep = Color(0xFF040C09);
-  static const Color nightRaised = Color(0xFF0B1B16);
-  static const Color surface = Color(0xFF10231D);
-  static const Color surfaceHover = Color(0xFF152A23);
-  static const Color line = Color(0x1AFFFFFF);
-  static const Color lineStrong = Color(0x33FFFFFF);
+  // Cairo Architectural Atelier canvas: deep obsidian-emerald grounds, warm
+  // limestone hairlines, and crisp high-contrast inks.
+  static const Color night = Color(0xFF050E0B);
+  static const Color nightDeep = Color(0xFF030806);
+  static const Color nightRaised = Color(0xFF091511);
+  static const Color surface = Color(0xFF0E1F19);
+  static const Color surfaceHover = Color(0x14F4F3EC);
+  static const Color surfaceRaised = Color(0xFF132921);
+  static const Color line = Color(0x18F4F3EC);
+  static const Color lineStrong = Color(0x30F4F3EC);
   static const Color textPrimary = Color(0xFFF4F3EC);
-  static const Color textSecondary = Color(0xFFB8C7C0);
-  static const Color textMuted = Color(0xFF8DA399);
+  static const Color textSecondary = Color(0xFFC2D0C9);
+  static const Color textMuted = Color(0xFF98AEA4);
+  static const Color sandBright = Color(0xFFDDD0B6);
 
-  /// Translucent card fills so cards sit on any night ground.
-  static const Color cardBase = Color(0x0AFFFFFF);
-  static const Color cardHover = Color(0x16FFFFFF);
+  // Curated dark atmospheric stage tints tuned to each project's real screens.
+  static const Color stageEmerald = Color(0xFF071A14);
+  static const Color stageSlate = Color(0xFF0A1620);
+  static const Color stageSage = Color(0xFF0D1914);
+  static const Color stageIndigo = Color(0xFF101324);
+
+  /// Translucent plate fills for architectural containers.
+  static const Color cardBase = Color(0x0AF4F3EC);
+  static const Color cardHover = Color(0x14F4F3EC);
 }
 
 /// Semantic color extension exposed through `Theme.of(context)`.
@@ -76,7 +85,7 @@ class PortfolioColors extends ThemeExtension<PortfolioColors> {
     this.nightDeep = Palette.nightDeep,
     this.nightRaised = Palette.nightRaised,
     this.surface = Palette.surface,
-    this.surfaceHover = Palette.surfaceHover,
+    this.surfaceHover = Palette.surfaceRaised,
     this.line = Palette.line,
     this.lineStrong = Palette.lineStrong,
     this.textPrimary = Palette.textPrimary,
@@ -262,17 +271,18 @@ abstract final class Spacing {
   static const double xxxl = 64;
 }
 
-/// Radii scale: tighter on controls, softer on containers.
+/// Radii scale: crisp architectural geometry — tight on controls and plates,
+/// reserved softness on panels.
 abstract final class Radii {
   /// Largest corner radius, as a number, for callers that compute one.
-  static const double xl = 28;
+  static const double xl = 18;
 
   /// Larger than any control, so it reads as a full pill.
   static const double full = 999;
 
-  static const double _subtle = 6;
-  static const double _control = 12;
-  static const double _card = 20;
+  static const double _subtle = 4;
+  static const double _control = 10;
+  static const double _card = 12;
 
   static const BorderRadius subtle = BorderRadius.all(Radius.circular(_subtle));
   static const BorderRadius control = BorderRadius.all(
@@ -370,27 +380,39 @@ abstract final class LayoutTokens {
 /// Motion scale: how long, how eased, how staggered.
 abstract final class MotionTokens {
   static const Duration instant = Duration(milliseconds: 120);
-  static const Duration quick = Duration(milliseconds: 180);
-  static const Duration base = Duration(milliseconds: 260);
-  static const Duration enter = Duration(milliseconds: 420);
-  static const Duration cinematic = Duration(milliseconds: 640);
-  static const Duration page = Duration(milliseconds: 360);
-  static const Duration exit = Duration(milliseconds: 180);
-  static const Duration draw = Duration(milliseconds: 900);
+  static const Duration quick = Duration(milliseconds: 200);
+  static const Duration base = Duration(milliseconds: 280);
+  static const Duration enter = Duration(milliseconds: 440);
+  static const Duration cinematic = Duration(milliseconds: 680);
+  static const Duration page = Duration(milliseconds: 400);
+  static const Duration exit = Duration(milliseconds: 200);
+  static const Duration draw = Duration(milliseconds: 850);
 
-  /// Fast start, long gentle settle: entrances and reveals.
-  static const Curve decelerate = Cubic(0.32, 0.72, 0, 1);
+  /// Expo-out deceleration: fast, confident launch with a weightless settle.
+  static const Curve decelerate = Cubic(0.16, 1, 0.3, 1);
 
-  /// Slow start, quick finish: exits and departures.
-  static const Curve accelerate = Cubic(0.4, 0, 1, 1);
+  /// Slow start, crisp finish: exits and departures.
+  static const Curve accelerate = Cubic(0.7, 0, 0.84, 0);
 
-  /// Small overshoot for pops and nodes; never for informational UI.
-  static const Curve pop = Curves.easeOutBack;
+  /// Gentle overshoot for timeline nodes and focal accents.
+  static const Curve pop = Cubic(0.34, 1.56, 0.64, 1);
 
-  static const Curve easeOut = Curves.easeOutCubic;
+  static const Curve easeOut = Cubic(0.22, 1, 0.36, 1);
 
-  /// Delay between neighbours entering together, such as a bento row.
-  static const Duration staggerGrid = Duration(milliseconds: 60);
+  /// Physics spring constants for magnetic controls and pointer tilt.
+  static const SpringDescription springGentle = SpringDescription(
+    mass: 1,
+    stiffness: 260,
+    damping: 26,
+  );
+  static const SpringDescription springSnappy = SpringDescription(
+    mass: 1,
+    stiffness: 420,
+    damping: 30,
+  );
+
+  /// Delay between neighbours entering together.
+  static const Duration staggerGrid = Duration(milliseconds: 50);
   static const int maxStaggerIndex = 8;
 }
 

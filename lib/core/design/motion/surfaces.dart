@@ -194,13 +194,80 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// Interactive 3D perspective frame that tilts toward the cursor, floats while
-/// visible, and pauses its loop offscreen or under reduced motion.
+/// Architectural container plate: crisp `1px` perimeter hairline, subtle top
+/// light gradient, and optional cursor spotlight edge without noisy drop
+/// shadows or heavy rounded SaaS boxes.
+class AtelierPlate extends StatefulWidget {
+  const AtelierPlate({
+    super.key,
+    required this.child,
+    this.borderRadius = Radii.card,
+    this.padding = EdgeInsets.zero,
+    this.backgroundColor,
+    this.borderColor,
+    this.spotlight = false,
+  });
+
+  final Widget child;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry padding;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final bool spotlight;
+
+  @override
+  State<AtelierPlate> createState() => _AtelierPlateState();
+}
+
+class _AtelierPlateState extends State<AtelierPlate> {
+  final ValueNotifier<Offset?> _pointer = ValueNotifier<Offset?>(null);
+
+  @override
+  void dispose() {
+    _pointer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final reduced = motionReduced(context);
+    final activeSpotlight = widget.spotlight && !reduced;
+
+    final box = DecoratedBox(
+      decoration: BoxDecoration(
+        color: widget.backgroundColor ?? colors.nightRaised,
+        borderRadius: widget.borderRadius,
+        border: Border.all(color: widget.borderColor ?? colors.line),
+      ),
+      child: CustomPaint(
+        foregroundPainter: activeSpotlight
+            ? _SpotlightBorderPainter(
+                pointer: _pointer,
+                radius: widget.borderRadius,
+                color: colors.nileLight,
+              )
+            : null,
+        child: Padding(padding: widget.padding, child: widget.child),
+      ),
+    );
+
+    if (!activeSpotlight) return box;
+    return MouseRegion(
+      onHover: (event) => _pointer.value = event.localPosition,
+      onExit: (_) => _pointer.value = null,
+      child: box,
+    );
+  }
+}
+
+/// Interactive 3D perspective frame that tilts smoothly toward the cursor,
+/// floats while visible, and pauses its loop offscreen or under reduced motion.
 class InteractiveDeviceFrame extends StatefulWidget {
   const InteractiveDeviceFrame({
     super.key,
     required this.child,
-    this.maxTilt = 0.055,
+    this.maxTilt = 0.06,
     this.floatAmplitude = 6,
     this.floatPeriod = const Duration(seconds: 6),
   });
@@ -215,16 +282,21 @@ class InteractiveDeviceFrame extends StatefulWidget {
 }
 
 class _InteractiveDeviceFrameState extends State<InteractiveDeviceFrame>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _float;
-  Offset _normalizedOffset = Offset.zero;
-  bool _hovered = false;
+  late final AnimationController _tilt;
+  Offset _tiltFrom = Offset.zero;
+  Offset _tiltTo = Offset.zero;
   bool _visible = true;
 
   @override
   void initState() {
     super.initState();
     _float = AnimationController(vsync: this, duration: widget.floatPeriod);
+    _tilt = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+    );
   }
 
   @override
@@ -251,19 +323,35 @@ class _InteractiveDeviceFrameState extends State<InteractiveDeviceFrame>
     }
   }
 
+  Offset get _currentTilt {
+    final t = MotionTokens.decelerate.transform(_tilt.value);
+    return Offset.lerp(_tiltFrom, _tiltTo, t) ?? _tiltTo;
+  }
+
+  void _animateTilt(Offset next, Duration duration) {
+    if (next == _tiltTo) return;
+    _tiltFrom = _currentTilt;
+    _tiltTo = next;
+    _tilt
+      ..duration = duration
+      ..forward(from: 0);
+  }
+
   void _handleHover(PointerHoverEvent event) {
     final size = context.size;
     if (size == null || size.width <= 0 || size.height <= 0) return;
     final dx = ((event.localPosition.dx / size.width) - 0.5) * 2;
     final dy = ((event.localPosition.dy / size.height) - 0.5) * 2;
-    setState(() {
-      _normalizedOffset = Offset(dx.clamp(-1.0, 1.0), dy.clamp(-1.0, 1.0));
-    });
+    _animateTilt(
+      Offset(dx.clamp(-1.0, 1.0), dy.clamp(-1.0, 1.0)),
+      const Duration(milliseconds: 110),
+    );
   }
 
   @override
   void dispose() {
     _float.dispose();
+    _tilt.dispose();
     super.dispose();
   }
 
@@ -277,35 +365,25 @@ class _InteractiveDeviceFrameState extends State<InteractiveDeviceFrame>
         _syncLoop();
       },
       child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
         onHover: _handleHover,
-        onExit: (_) => setState(() {
-          _hovered = false;
-          _normalizedOffset = Offset.zero;
-        }),
+        onExit: (_) =>
+            _animateTilt(Offset.zero, const Duration(milliseconds: 340)),
         child: AnimatedBuilder(
-          animation: _float,
+          animation: Listenable.merge(<Listenable>[_float, _tilt]),
           builder: (context, child) {
             final floatDy =
                 math.sin(_float.value * math.pi) * -widget.floatAmplitude;
-            final rotY = _hovered ? _normalizedOffset.dx * widget.maxTilt : 0.0;
-            final rotX = _hovered
-                ? -_normalizedOffset.dy * widget.maxTilt
-                : 0.0;
+            final offset = _currentTilt;
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0009)
-              ..rotateX(rotX)
-              ..rotateY(rotY);
+              ..rotateX(-offset.dy * widget.maxTilt)
+              ..rotateY(offset.dx * widget.maxTilt);
 
             return Transform.translate(
               offset: Offset(0, floatDy),
-              child: AnimatedContainer(
-                duration: _hovered
-                    ? const Duration(milliseconds: 90)
-                    : const Duration(milliseconds: 280),
-                curve: MotionTokens.easeOut,
+              child: Transform(
                 transform: matrix,
-                transformAlignment: Alignment.center,
+                alignment: Alignment.center,
                 child: child,
               ),
             );

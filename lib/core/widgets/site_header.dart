@@ -125,7 +125,7 @@ class SiteHeader extends StatelessWidget {
                                     duration: duration,
                                     curve: MotionTokens.easeOut,
                                     child: ClipRRect(
-                                      borderRadius: Radii.pill,
+                                      borderRadius: Radii.card,
                                       child: BackdropFilter(
                                         filter: ui.ImageFilter.blur(
                                           sigmaX: 18,
@@ -133,12 +133,12 @@ class SiteHeader extends StatelessWidget {
                                         ),
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
-                                            color: colors.night.withValues(
-                                              alpha: 0.84,
+                                            color: colors.nightDeep.withValues(
+                                              alpha: 0.88,
                                             ),
-                                            borderRadius: Radii.pill,
+                                            borderRadius: Radii.card,
                                             border: Border.all(
-                                              color: colors.line,
+                                              color: colors.lineStrong,
                                             ),
                                             boxShadow:
                                                 PortfolioShadows.floating(
@@ -151,8 +151,26 @@ class SiteHeader extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                child: IgnorePointer(
+                                  child: AnimatedOpacity(
+                                    opacity: isScrolled ? 0 : 1,
+                                    duration: duration,
+                                    child: Container(
+                                      height: 1,
+                                      color: colors.line,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              AnimatedPadding(
+                                duration: duration,
+                                curve: MotionTokens.easeOut,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isScrolled ? Spacing.md : 0,
                                   vertical: Spacing.sm,
                                 ),
                                 child: Row(
@@ -353,8 +371,8 @@ class _LocaleSwitch extends StatelessWidget {
         height: 40 + (growth - 1) * 20,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: const Color(0x0AFFFFFF),
-          borderRadius: Radii.pill,
+          color: colors.nightDeep.withValues(alpha: 0.65),
+          borderRadius: Radii.control,
           border: Border.all(color: colors.line),
         ),
         child: Stack(
@@ -371,8 +389,11 @@ class _LocaleSwitch extends StatelessWidget {
                     widthFactor: 0.5,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: const Color(0x1FFFFFFF),
-                        borderRadius: Radii.pill,
+                        color: colors.nileLight.withValues(alpha: 0.14),
+                        borderRadius: Radii.subtle,
+                        border: Border.all(
+                          color: colors.nileLight.withValues(alpha: 0.45),
+                        ),
                       ),
                     ),
                   ),
@@ -534,13 +555,15 @@ class _ChromeIconButtonState extends State<_ChromeIconButton> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: _hovered
-                  ? const Color(0x1AFFFFFF)
-                  : const Color(0x0FFFFFFF),
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.line),
+                  ? const Color(0x1AF4F3EC)
+                  : const Color(0x0CF4F3EC),
+              borderRadius: Radii.control,
+              border: Border.all(
+                color: _hovered ? colors.lineStrong : colors.line,
+              ),
             ),
             foregroundDecoration: BoxDecoration(
-              shape: BoxShape.circle,
+              borderRadius: Radii.control,
               border: Border.all(
                 color: _focused ? colors.nileLight : Colors.transparent,
                 width: 2,
@@ -657,6 +680,11 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
     if (status == AnimationStatus.dismissed) widget.onClosed();
   }
 
+  void _select(NavDestination destination) {
+    widget.onClose();
+    destination.onTap();
+  }
+
   @override
   void dispose() {
     for (final animation in _itemReveals) {
@@ -676,13 +704,14 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
     final type = PortfolioTypography.of(context);
     final tier = LayoutTier.fromWidth(MediaQuery.sizeOf(context).width);
     final topInset = MediaQuery.paddingOf(context).top;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     // The top row lands exactly where the floating bar's own wordmark and
     // menu toggle sit, so the two appear to trade places rather than jump.
     final insets = EdgeInsets.fromLTRB(
       tier.gutter,
       topInset + 2 + Spacing.sm + 4 + Spacing.sm,
       tier.gutter,
-      Spacing.xl,
+      bottomInset + Spacing.xl,
     );
 
     return Positioned.fill(
@@ -736,13 +765,15 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
                               ),
                             ],
                           ),
-                          const SizedBox(height: Spacing.xxl),
+                          const SizedBox(height: Spacing.lg),
+                          Container(height: 1, color: colors.line),
+                          const SizedBox(height: Spacing.md),
                           // The links take whatever the fixed rows leave them
                           // and only scroll once large text outgrows that.
                           Expanded(
                             child: SingleChildScrollView(
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   for (
                                     var i = 0;
@@ -751,18 +782,62 @@ class _CompactNavOverlayState extends State<CompactNavOverlay>
                                   )
                                     _OverlayLink(
                                       animation: _itemReveals[i],
-                                      child: PortfolioTextLink(
-                                        label: widget.destinations[i].label,
-                                        textStyle: type.responsiveDisplayMd(
-                                          tier,
+                                      child: MouseRegion(
+                                        cursor: SystemMouseCursors.click,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              _select(widget.destinations[i]),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              border: Border(
+                                                bottom: BorderSide(
+                                                  color: colors.line,
+                                                ),
+                                              ),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: Spacing.xs,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  '0${i + 1}',
+                                                  style: type.telemetry(
+                                                    color:
+                                                        widget
+                                                            .destinations[i]
+                                                            .isActive
+                                                        ? colors.nileLight
+                                                        : colors.textMuted,
+                                                  ),
+                                                ),
+                                                const SizedBox(
+                                                  width: Spacing.md,
+                                                ),
+                                                Expanded(
+                                                  child: PortfolioTextLink(
+                                                    label: widget
+                                                        .destinations[i]
+                                                        .label,
+                                                    textStyle: type
+                                                        .responsiveDisplayMd(
+                                                          tier,
+                                                        ),
+                                                    isActive: widget
+                                                        .destinations[i]
+                                                        .isActive,
+                                                    dense: true,
+                                                    showArrow: true,
+                                                    onTap: () => _select(
+                                                      widget.destinations[i],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                        isActive:
-                                            widget.destinations[i].isActive,
-                                        showArrow: true,
-                                        onTap: () {
-                                          widget.onClose();
-                                          widget.destinations[i].onTap();
-                                        },
                                       ),
                                     ),
                                 ],

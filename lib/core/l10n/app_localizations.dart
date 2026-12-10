@@ -709,6 +709,24 @@ abstract class AppLocalizations {
   /// **'Email copied to clipboard'**
   String get contactEmailCopied;
 
+  /// No description provided for @contactWhatsappLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsappLabel;
+
+  /// No description provided for @contactCopyWhatsappButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get contactCopyWhatsappButton;
+
+  /// No description provided for @contactWhatsappCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied to clipboard'**
+  String get contactWhatsappCopied;
+
   /// No description provided for @contactFormTitle.
   ///
   /// In en, this message translates to:
@@ -748,7 +766,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactFormDisabledNotice.
   ///
   /// In en, this message translates to:
-  /// **'The online inquiry form is disabled on this build because no submission endpoint is configured. Please reach out directly by email or LinkedIn.'**
+  /// **'The online inquiry form is disabled on this build because no submission endpoint is configured. Please reach out directly by email, WhatsApp, or LinkedIn.'**
   String get contactFormDisabledNotice;
 
   /// No description provided for @contactFieldNameLabel.
@@ -862,7 +880,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactErrorBody.
   ///
   /// In en, this message translates to:
-  /// **'Something prevented the submission from completing. Please retry or email directly instead.'**
+  /// **'Something prevented the submission from completing. Please retry or reach out directly by email or WhatsApp instead.'**
   String get contactErrorBody;
 
   /// No description provided for @contactRetryButton.
@@ -876,6 +894,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send by email instead'**
   String get contactEmailInsteadButton;
+
+  /// No description provided for @contactWhatsappInsteadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send via WhatsApp instead'**
+  String get contactWhatsappInsteadButton;
 
   /// No description provided for @projectTypeMobile.
   ///

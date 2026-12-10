@@ -37,11 +37,15 @@ class ScreenshotShelf extends StatefulWidget {
 class _ScreenshotShelfState extends State<ScreenshotShelf> {
   final ScrollController _controller = ScrollController();
   int _activeIndex = 0;
+  bool _atEnd = false;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_syncIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncIndex();
+    });
   }
 
   double get _step {
@@ -54,20 +58,43 @@ class _ScreenshotShelfState extends State<ScreenshotShelf> {
 
   void _syncIndex() {
     if (!_controller.hasClients || widget.screenshots.isEmpty) return;
+    final position = _controller.position;
+    final atEnd = position.pixels >= position.maxScrollExtent - 1;
     final step = _step;
-    if (step <= 0) return;
-    final next = (_controller.offset / step).round().clamp(
-      0,
-      widget.screenshots.length - 1,
-    );
-    if (next != _activeIndex) {
-      setState(() => _activeIndex = next);
+    final next = step <= 0
+        ? _activeIndex
+        : (position.pixels / step).round().clamp(
+            0,
+            widget.screenshots.length - 1,
+          );
+    if (next != _activeIndex || atEnd != _atEnd) {
+      setState(() {
+        _activeIndex = next;
+        _atEnd = atEnd;
+      });
     }
   }
 
   void _scrollBy(int delta) {
     if (!_controller.hasClients || widget.screenshots.isEmpty) return;
     final target = (_controller.offset + delta * _step).clamp(
+      0.0,
+      _controller.position.maxScrollExtent,
+    );
+    if (motionReduced(context)) {
+      _controller.jumpTo(target);
+    } else {
+      _controller.animateTo(
+        target,
+        duration: MotionTokens.enter,
+        curve: MotionTokens.decelerate,
+      );
+    }
+  }
+
+  void _scrollToIndex(int index) {
+    if (!_controller.hasClients || widget.screenshots.isEmpty) return;
+    final target = (index * _step).clamp(
       0.0,
       _controller.position.maxScrollExtent,
     );
@@ -113,51 +140,80 @@ class _ScreenshotShelfState extends State<ScreenshotShelf> {
       children: [
         SizedBox(
           height: widget.itemHeight + PhoneFrame.bezel * 2 + captionHeight,
-          child: ScrollConfiguration(
-            behavior: const PortfolioScrollBehavior(),
-            child: ListView.separated(
-              controller: _controller,
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
-              itemCount: total,
-              separatorBuilder: (context, index) =>
-                  const SizedBox(width: Spacing.lg),
-              itemBuilder: (context, index) {
-                final item = widget.screenshots[index];
-                final itemWidth = widget.itemHeight * item.aspectRatio;
-                final picture = Image.asset(
-                  item.assetPath,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                  cacheWidth: (itemWidth * 2).round(),
-                );
-                final leadTag = index == 0 ? widget.heroTag : null;
-                final Widget content = switch (leadTag) {
-                  final tag? => Hero(tag: tag, child: picture),
-                  null => picture,
-                };
-                return SizedBox(
-                  width: itemWidth + PhoneFrame.bezel * 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PhoneFrame(
-                        screenWidth: itemWidth,
-                        screenHeight: widget.itemHeight,
-                        semanticLabel: item.caption.of(context),
-                        child: content,
+          // Fade the trailing edge while more screens are off-screen, so a
+          // half-visible frame reads as a deliberate shelf rather than a
+          // clipped image. At the far end the mask opens up again.
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) {
+              final end = _atEnd ? 1.0 : 0.94;
+              return LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: const <Color>[
+                  Colors.white,
+                  Colors.white,
+                  Color(0x00FFFFFF),
+                ],
+                stops: <double>[0, end, 1],
+              ).createShader(bounds, textDirection: Directionality.of(context));
+            },
+            child: ScrollConfiguration(
+              behavior: const PortfolioScrollBehavior(),
+              child: ListView.separated(
+                controller: _controller,
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+                itemCount: total,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: Spacing.lg),
+                itemBuilder: (context, index) {
+                  final item = widget.screenshots[index];
+                  final itemWidth = widget.itemHeight * item.aspectRatio;
+                  final picture = Image.asset(
+                    item.assetPath,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                    cacheWidth: (itemWidth * 2).round(),
+                  );
+                  final leadTag = index == 0 ? widget.heroTag : null;
+                  final Widget content = switch (leadTag) {
+                    final tag? => Hero(tag: tag, child: picture),
+                    null => picture,
+                  };
+                  return GestureDetector(
+                    onTap: () => _scrollToIndex(index),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: SizedBox(
+                        width: itemWidth + PhoneFrame.bezel * 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            PhoneFrame(
+                              screenWidth: itemWidth,
+                              screenHeight: widget.itemHeight,
+                              semanticLabel: item.caption.of(context),
+                              child: content,
+                            ),
+                            const SizedBox(height: Spacing.sm),
+                            Text(
+                              item.caption.of(context),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.label14.copyWith(
+                                color: index == _activeIndex
+                                    ? colors.textSecondary
+                                    : colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: Spacing.sm),
-                      Text(
-                        item.caption.of(context),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.label14.copyWith(color: colors.textMuted),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -182,20 +238,18 @@ class _ScreenshotShelfState extends State<ScreenshotShelf> {
               AnimatedContainer(
                 duration: reduced ? Duration.zero : MotionTokens.base,
                 curve: MotionTokens.easeOut,
-                width: i == _activeIndex ? 22 : 7,
-                height: 7,
+                width: i == _activeIndex ? 24 : 8,
+                height: 4,
                 decoration: BoxDecoration(
-                  color: i == _activeIndex
-                      ? colors.nileLight
-                      : colors.lineStrong,
-                  borderRadius: Radii.pill,
+                  color: i == _activeIndex ? colors.sand : colors.lineStrong,
+                  borderRadius: Radii.subtle,
                 ),
               ),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: Spacing.xs),
               child: Text(
                 l10n.shelfCounter(current, total),
-                style: type.label14.copyWith(color: colors.textMuted),
+                style: type.telemetry(color: colors.textMuted),
               ),
             ),
           ],
@@ -258,14 +312,14 @@ class _ShelfStepButtonState extends State<_ShelfStepButton> {
                 decoration: BoxDecoration(
                   color: _hovered
                       ? colors.nileLight.withValues(alpha: 0.14)
-                      : const Color(0x0AFFFFFF),
-                  shape: BoxShape.circle,
+                      : colors.nightDeep.withValues(alpha: 0.65),
+                  borderRadius: Radii.control,
                   border: Border.all(
-                    color: _hovered ? colors.lineStrong : colors.line,
+                    color: _hovered ? colors.nileLight : colors.line,
                   ),
                 ),
                 foregroundDecoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: Radii.control,
                   border: Border.all(
                     color: _focused ? colors.nileLight : Colors.transparent,
                     width: 2,

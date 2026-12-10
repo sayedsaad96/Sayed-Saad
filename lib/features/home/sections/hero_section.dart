@@ -13,11 +13,11 @@ import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/work/data/projects.dart';
+import 'package:sayed_saad_portfolio/features/work/domain/project.dart';
 
-/// Opening stage under drifting aurora light: the headline rises out of its
-/// own line, its echo in the other language follows, then the lead, the focal
-/// call to action and the proof line, one beat each. A fan of real Talia
-/// screens floats beside the copy and drifts with the page.
+/// Opening stage under drifting atelier light and coordinate grid:
+/// choreographed masked headline reveals, bilingual counterpoint, magnetic
+/// primary action, proof strip, and an interactive multi-screen Talia stage.
 class HeroSection extends ConsumerWidget {
   const HeroSection({
     super.key,
@@ -30,8 +30,7 @@ class HeroSection extends ConsumerWidget {
   final VoidCallback onSeeWork;
   final VoidCallback onOpenAllProjects;
 
-  /// Time between one hero element entering and the next.
-  static const Duration _beat = Duration(milliseconds: 80);
+  static const Duration _beat = Duration(milliseconds: 75);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,27 +46,15 @@ class HeroSection extends ConsumerWidget {
     );
     final config = ref.watch(siteConfigProvider);
 
-    // The headline said again in the other language: the studio's signature.
     const secondaryHeadlineAr = 'فكرتك. في أيدي عملائك. تُستخدم كلَّ يوم.';
     const secondaryHeadlineEn =
         "Your idea. In your customers' hands. Used every day.";
 
     final talia = findProjectBySlug('talia-quran')!;
-    // The wings carry store screenshots of the same app, so every screen on
-    // the stage is verified media.
-    final startShot = talia.screenshots[1];
-    final endShot = talia.screenshots[3];
-
-    Widget screen(String asset, Size size) => Image.asset(
-      asset,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      cacheWidth: (size.width * 2).round(),
-    );
 
     return SectionShell(
       surface: SectionSurface.stage,
-      topPadding: Spacing.xxxl,
+      topPadding: Spacing.lg,
       bottomPadding: 0,
       bleed: _StackTicker(items: talia.stack),
       child: LayoutBuilder(
@@ -79,10 +66,12 @@ class HeroSection extends ConsumerWidget {
             offsetY: 12,
             child: Row(
               children: [
+                PulsingBeacon(color: colors.nileLight, size: 6),
+                const SizedBox(width: Spacing.sm),
                 Container(
-                  width: 32,
+                  width: 22,
                   height: 1,
-                  color: colors.nileLight.withValues(alpha: 0.7),
+                  color: colors.nileLight.withValues(alpha: 0.65),
                 ),
                 const SizedBox(width: Spacing.sm),
                 Flexible(
@@ -95,10 +84,8 @@ class HeroSection extends ConsumerWidget {
             ),
           );
 
-          final headline = HeroReveal(
+          final headline = MaskedLineReveal(
             delay: _beat,
-            offsetY: 48,
-            masked: true,
             child: Semantics(
               header: true,
               headingLevel: 1,
@@ -113,23 +100,41 @@ class HeroSection extends ConsumerWidget {
 
           final echo = HeroReveal(
             delay: _beat * 2,
-            offsetY: 18,
+            offsetY: 16,
             child: ExcludeSemantics(
-              child: Text(
-                isArabic ? secondaryHeadlineEn : secondaryHeadlineAr,
-                textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
-                textAlign: isArabic ? TextAlign.right : TextAlign.left,
-                style: oppositeType.lead20.copyWith(
-                  color: colors.nileLight,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 3,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: colors.nileLight.withValues(alpha: 0.75),
+                      borderRadius: Radii.subtle,
+                    ),
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                  Flexible(
+                    child: Text(
+                      isArabic ? secondaryHeadlineEn : secondaryHeadlineAr,
+                      textDirection: isArabic
+                          ? TextDirection.ltr
+                          : TextDirection.rtl,
+                      textAlign: isArabic ? TextAlign.right : TextAlign.left,
+                      style: oppositeType.body18.copyWith(
+                        color: colors.nileLight,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
 
           final brandStatement = HeroReveal(
             delay: _beat * 3,
-            offsetY: 16,
+            offsetY: 14,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -145,7 +150,7 @@ class HeroSection extends ConsumerWidget {
                     style: type.label14.copyWith(
                       color: colors.sand,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
+                      letterSpacing: isArabic ? 0 : 0.25,
                     ),
                   ),
                 ),
@@ -155,19 +160,19 @@ class HeroSection extends ConsumerWidget {
 
           final lead = HeroReveal(
             delay: _beat * 4,
-            offsetY: 24,
+            offsetY: 20,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Text(
                 l10n.heroSubheadline,
-                style: type.lead20.copyWith(color: colors.textSecondary),
+                style: type.body18.copyWith(color: colors.textSecondary),
               ),
             ),
           );
 
           final actions = HeroReveal(
             delay: _beat * 5,
-            offsetY: 20,
+            offsetY: 18,
             child: Wrap(
               spacing: Spacing.md,
               runSpacing: Spacing.sm,
@@ -192,7 +197,7 @@ class HeroSection extends ConsumerWidget {
 
           final proof = HeroReveal(
             delay: _beat * 6,
-            offsetY: 16,
+            offsetY: 14,
             child: Wrap(
               spacing: Spacing.lg,
               runSpacing: Spacing.xs,
@@ -201,12 +206,12 @@ class HeroSection extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GlyphIcon(Glyph.check, size: 16, color: colors.sand),
+                    GlyphIcon(Glyph.check, size: 15, color: colors.sand),
                     const SizedBox(width: Spacing.xs),
                     Flexible(
                       child: Text(
                         l10n.heroProofLine,
-                        style: type.body16.copyWith(
+                        style: type.label14.copyWith(
                           color: colors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
@@ -233,45 +238,29 @@ class HeroSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               eyebrow,
-              const SizedBox(height: Spacing.lg),
+              const SizedBox(height: Spacing.md),
               headline,
               const SizedBox(height: Spacing.md),
               echo,
-              const SizedBox(height: Spacing.lg),
-              brandStatement,
               const SizedBox(height: Spacing.md),
+              brandStatement,
+              const SizedBox(height: Spacing.sm),
               lead,
-              const SizedBox(height: Spacing.xl),
+              const SizedBox(height: Spacing.lg + 4),
               actions,
-              const SizedBox(height: Spacing.xl),
+              const SizedBox(height: Spacing.lg),
               proof,
             ],
           );
 
-          final fan = Align(
-            alignment: Alignment.center,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: expanded ? 460 : 380),
-              child: Parallax(
-                child: InteractiveDeviceFrame(
-                  child: DeviceFan(
-                    centerLabel: l10n.heroPhoneCaption,
-                    startLabel: startShot.caption.of(context),
-                    endLabel: endShot.caption.of(context),
-                    center: (context, size) =>
-                        screen(heroTaliaScreenshotAsset, size),
-                    start: (context, size) => screen(startShot.assetPath, size),
-                    end: (context, size) => screen(endShot.assetPath, size),
-                    // The centre phone lands first; the wings follow it out.
-                    wrap: (phone, index) => HeroReveal(
-                      delay: Duration(milliseconds: index == 1 ? 160 : 300),
-                      offsetY: 36,
-                      fromScale: 0.9,
-                      child: phone,
-                    ),
-                  ),
-                ),
-              ),
+          final stage = HeroReveal(
+            delay: const Duration(milliseconds: 140),
+            offsetY: 28,
+            fromScale: 0.94,
+            child: _HeroInteractiveStage(
+              project: talia,
+              expanded: expanded,
+              onInspectProject: onSeeWork,
             ),
           );
 
@@ -283,19 +272,317 @@ class HeroSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(flex: 7, child: copy),
-                    const SizedBox(width: Spacing.xxl),
-                    Expanded(flex: 5, child: fan),
+                    const SizedBox(width: Spacing.xl),
+                    Expanded(flex: 5, child: stage),
                   ],
                 )
               else ...[
                 copy,
-                const SizedBox(height: Spacing.xxl),
-                fan,
+                const SizedBox(height: Spacing.xl),
+                stage,
               ],
-              const SizedBox(height: Spacing.xxxl + 8),
+              const SizedBox(height: Spacing.xl),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Interactive Hero showcase stage: centers a live 3D perspective phone
+/// paired with depth-offset companion screens and clickable screen-selector
+/// tabs so visitors can inspect real application screens right inside the Hero.
+class _HeroInteractiveStage extends StatefulWidget {
+  const _HeroInteractiveStage({
+    required this.project,
+    required this.expanded,
+    required this.onInspectProject,
+  });
+
+  final Project project;
+  final bool expanded;
+  final VoidCallback onInspectProject;
+
+  @override
+  State<_HeroInteractiveStage> createState() => _HeroInteractiveStageState();
+}
+
+class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+    final shots = widget.project.screenshots;
+
+    final slides = <({String asset, String label})>[
+      (asset: heroTaliaScreenshotAsset, label: l10n.heroPhoneCaption),
+      for (var i = 0; i < 3 && i < shots.length; i++)
+        (asset: shots[i].assetPath, label: shots[i].caption.of(context)),
+    ];
+
+    final current = slides[_selected.clamp(0, slides.length - 1)];
+    final backAsset = slides[(_selected + 1) % slides.length].asset;
+    final phoneWidth = widget.expanded ? 228.0 : 204.0;
+    final phoneHeight = phoneWidth / PhoneFrame.aspectRatio;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AtelierPlate(
+          borderRadius: Radii.panel,
+          backgroundColor: Palette.stageEmerald.withValues(alpha: 0.72),
+          borderColor: colors.lineStrong,
+          spotlight: true,
+          padding: EdgeInsets.all(widget.expanded ? Spacing.lg : Spacing.md),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: colors.sand,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: Spacing.xs),
+                        Flexible(
+                          child: Text(
+                            widget.project.title.of(context),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.label14.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Spacing.sm),
+                  Text(
+                    bidiIsolate('0${_selected + 1} / 0${slides.length}'),
+                    style: type.telemetry(color: colors.nileLight),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.md),
+              Parallax(
+                factor: 0.05,
+                maxShift: 26,
+                child: InteractiveDeviceFrame(
+                  maxTilt: 0.06,
+                  floatAmplitude: 5,
+                  child: SizedBox(
+                    height: phoneHeight + PhoneFrame.bezel * 2 + 12,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Subtle radial architectural halo behind device.
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  colors: <Color>[
+                                    colors.nileLight.withValues(alpha: 0.14),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Depth-offset companion screen tucked behind.
+                        Transform.translate(
+                          offset: const Offset(56, 14),
+                          child: Transform.rotate(
+                            angle: 0.09,
+                            child: Opacity(
+                              opacity: 0.42,
+                              child: ExcludeSemantics(
+                                child: PhoneFrame(
+                                  screenWidth: phoneWidth * 0.84,
+                                  screenHeight: phoneHeight * 0.84,
+                                  child: Image.asset(
+                                    backAsset,
+                                    fit: BoxFit.cover,
+                                    filterQuality: FilterQuality.low,
+                                    cacheWidth: (phoneWidth * 1.6).round(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Primary interactive screen.
+                        GestureDetector(
+                          onTap: () => setState(
+                            () => _selected = (_selected + 1) % slides.length,
+                          ),
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: PhoneFrame(
+                              screenWidth: phoneWidth,
+                              screenHeight: phoneHeight,
+                              semanticLabel: current.label,
+                              child: AnimatedSwitcher(
+                                duration: reduced
+                                    ? Duration.zero
+                                    : MotionTokens.base,
+                                switchInCurve: MotionTokens.decelerate,
+                                child: Image.asset(
+                                  current.asset,
+                                  key: ValueKey<String>(current.asset),
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.medium,
+                                  cacheWidth: (phoneWidth * 2).round(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Spacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: Spacing.sm,
+                  runSpacing: Spacing.xs,
+                  children: [
+                    Text(
+                      current.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.label12.copyWith(color: colors.textSecondary),
+                    ),
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.35,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < slides.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 4),
+                            _StageStepDot(
+                              index: i,
+                              selected: i == _selected,
+                              label: slides[i].label,
+                              onTap: () => setState(() => _selected = i),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StageStepDot extends StatefulWidget {
+  const _StageStepDot({
+    required this.index,
+    required this.selected,
+    required this.label,
+    required this.onTap,
+  });
+
+  final int index;
+  final bool selected;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_StageStepDot> createState() => _StageStepDotState();
+}
+
+class _StageStepDotState extends State<_StageStepDot> {
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      excludeSemantics: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 44),
+            child: Center(
+              child: AnimatedContainer(
+                duration: reduced ? Duration.zero : MotionTokens.quick,
+                curve: MotionTokens.easeOut,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: widget.selected
+                      ? colors.sand
+                      : (_hovered
+                            ? colors.lineStrong
+                            : colors.nightDeep.withValues(alpha: 0.65)),
+                  borderRadius: Radii.subtle,
+                  border: Border.all(
+                    color: _focused
+                        ? colors.nileLight
+                        : (widget.selected ? colors.sand : colors.line),
+                    width: _focused ? 2 : 1,
+                  ),
+                ),
+                child: Text(
+                  '0${widget.index + 1}',
+                  style: type.telemetry(
+                    color: widget.selected
+                        ? colors.night
+                        : colors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -315,8 +602,9 @@ class _StackTicker extends StatelessWidget {
 
     return ExcludeSemantics(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.sm + 2),
+        padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
         decoration: BoxDecoration(
+          color: colors.nightDeep.withValues(alpha: 0.7),
           border: Border(
             top: BorderSide(color: colors.line),
             bottom: BorderSide(color: colors.line),

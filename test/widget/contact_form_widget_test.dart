@@ -68,7 +68,9 @@ void main() {
       find.textContaining('online inquiry form is disabled'),
       findsOneWidget,
     );
-    expect(find.textContaining('elsayed.saad2014@feps.edu.eg'), findsWidgets);
+    expect(find.textContaining('sayedsaad.dev@gmail.com'), findsWidgets);
+    expect(find.textContaining('+201114475758'), findsWidgets);
+    expect(find.text('WhatsApp'), findsWidgets);
 
     await tester.ensureVisible(find.text('Send inquiry'));
     await tester.tap(find.text('Send inquiry'));
@@ -125,9 +127,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls, 1);
       expect(find.text('Could not send inquiry'), findsOneWidget);
-      // The failure banner offers a prefilled direct-email fallback so the
-      // visitor's brief can still reach the owner.
+      // The failure banner offers prefilled direct email and WhatsApp
+      // fallbacks so the visitor's brief can still reach the owner.
       expect(find.text('Send by email instead'), findsOneWidget);
+      expect(find.text('Send via WhatsApp instead'), findsOneWidget);
 
       // Retry when repository recovers
       repo.shouldFail = false;

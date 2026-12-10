@@ -7,6 +7,7 @@ import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/locale_controller.dart';
+import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
 import 'package:sayed_saad_portfolio/core/widgets/brand_mark.dart';
 import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
@@ -71,6 +72,12 @@ class SiteFooter extends ConsumerWidget {
           externalUri: config.googlePlayUrl,
           showArrow: true,
         ),
+      if (config.whatsappUri != null)
+        PortfolioTextLink(
+          label: l10n.linkWhatsApp,
+          externalUri: config.whatsappUri,
+          showArrow: true,
+        ),
       PortfolioTextLink(
         label: l10n.languageToggleLabel,
         semanticLabel: l10n.languageToggleSemantic,
@@ -89,16 +96,49 @@ class SiteFooter extends ConsumerWidget {
           final tier = LayoutTier.fromWidth(constraints.maxWidth);
           final compact = tier == LayoutTier.compact;
 
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+          final oppositeName = lookupAppLocalizations(
+            isArabic ? enLocale : arLocale,
+          ).siteBrandName;
+
           final identity = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const BrandMark(size: 32),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandMark(size: 32),
+                  const SizedBox(width: Spacing.md),
+                  Text(
+                    bidiIsolate('30.04° N · 31.24° E'),
+                    style: type.telemetry(color: colors.textMuted),
+                  ),
+                ],
+              ),
               const SizedBox(height: Spacing.lg),
-              Text(
-                l10n.siteBrandName,
-                style: type
-                    .responsiveDisplayLg(tier)
-                    .copyWith(color: colors.textPrimary),
+              Wrap(
+                spacing: Spacing.md,
+                runSpacing: Spacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n.siteBrandName,
+                    style: type
+                        .responsiveDisplayLg(tier)
+                        .copyWith(color: colors.textPrimary),
+                  ),
+                  ExcludeSemantics(
+                    child: Text(
+                      oppositeName,
+                      textDirection: isArabic
+                          ? TextDirection.ltr
+                          : TextDirection.rtl,
+                      style: type.heading24.copyWith(
+                        color: colors.nileLight.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: Spacing.md),
               ConstrainedBox(
@@ -242,7 +282,7 @@ class _BackToTopButtonState extends State<_BackToTopButton> {
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsetsDirectional.only(end: Spacing.xs),
               foregroundDecoration: BoxDecoration(
-                borderRadius: Radii.pill,
+                borderRadius: Radii.control,
                 border: Border.all(
                   color: _focused ? colors.nileLight : Colors.transparent,
                   width: 2,
@@ -272,10 +312,12 @@ class _BackToTopButtonState extends State<_BackToTopButton> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: _hovered
-                          ? const Color(0x1AFFFFFF)
-                          : const Color(0x0FFFFFFF),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.line),
+                          ? colors.nileLight.withValues(alpha: 0.14)
+                          : const Color(0x0CF4F3EC),
+                      borderRadius: Radii.control,
+                      border: Border.all(
+                        color: _hovered ? colors.nileLight : colors.line,
+                      ),
                     ),
                     child: Center(
                       child: AnimatedContainer(

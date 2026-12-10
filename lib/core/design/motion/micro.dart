@@ -99,8 +99,28 @@ class Magnetic extends StatefulWidget {
   State<Magnetic> createState() => _MagneticState();
 }
 
-class _MagneticState extends State<Magnetic> {
-  Offset _target = Offset.zero;
+class _MagneticState extends State<Magnetic>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: MotionTokens.quick,
+  );
+  Offset _from = Offset.zero;
+  Offset _to = Offset.zero;
+
+  Offset get _current {
+    final t = MotionTokens.decelerate.transform(_controller.value);
+    return Offset.lerp(_from, _to, t) ?? _to;
+  }
+
+  void _animateTo(Offset next, {required Duration duration}) {
+    if (next == _to) return;
+    _from = _current;
+    _to = next;
+    _controller
+      ..duration = duration
+      ..forward(from: 0);
+  }
 
   void _pull(PointerHoverEvent event) {
     if (motionReduced(context)) return;
@@ -114,24 +134,29 @@ class _MagneticState extends State<Magnetic> {
       raw.dx.clamp(-widget.maxShift, widget.maxShift),
       raw.dy.clamp(-widget.maxShift, widget.maxShift),
     );
-    if (next == _target) return;
-    setState(() => _target = next);
+    _animateTo(next, duration: const Duration(milliseconds: 140));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduced = motionReduced(context);
+    if (reduced) {
+      return Transform.translate(offset: Offset.zero, child: widget.child);
+    }
     return MouseRegion(
       onHover: _pull,
-      onExit: (_) {
-        if (_target != Offset.zero) setState(() => _target = Offset.zero);
-      },
-      child: TweenAnimationBuilder<Offset>(
-        tween: Tween<Offset>(begin: Offset.zero, end: _target),
-        duration: reduced ? Duration.zero : MotionTokens.quick,
-        curve: MotionTokens.easeOut,
-        builder: (context, offset, child) =>
-            Transform.translate(offset: offset, child: child),
+      onExit: (_) =>
+          _animateTo(Offset.zero, duration: const Duration(milliseconds: 320)),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) =>
+            Transform.translate(offset: _current, child: child),
         child: widget.child,
       ),
     );

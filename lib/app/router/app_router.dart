@@ -10,6 +10,7 @@ import 'package:sayed_saad_portfolio/core/design/motion/motion_scope.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/locale_controller.dart';
+import 'package:sayed_saad_portfolio/core/web/browser_location.dart';
 import 'package:sayed_saad_portfolio/core/web/document_meta.dart';
 import 'package:sayed_saad_portfolio/features/home/home_page.dart';
 import 'package:sayed_saad_portfolio/features/not_found/not_found_page.dart';
@@ -58,8 +59,13 @@ GoRouter createPortfolioRouter({
     initialLocation:
         initialLocation ??
         (kIsWeb
-            ? initialLocationFrom(Uri.base, basePath: effectiveBasePath)
+            ? initialLocationFrom(readBrowserUri(), basePath: effectiveBasePath)
             : '/'),
+    // Flutter web's default route name is the platform's path and query with
+    // any `#fragment` deliberately removed. On web the address bar is the
+    // source of truth for the initial location, so use the value built above
+    // (which keeps the fragment) instead of the platform default.
+    overridePlatformDefaultLocation: kIsWeb,
     routes: <RouteBase>[
       GoRoute(
         path: '/',
@@ -138,15 +144,19 @@ class _StageTransition extends StatefulWidget {
 class _StageTransitionState extends State<_StageTransition> {
   late final CurvedAnimation _fade = CurvedAnimation(
     parent: widget.animation,
-    curve: const Interval(0, 0.7, curve: Curves.easeOut),
+    curve: const Interval(0, 0.72, curve: Curves.easeOut),
   );
   late final CurvedAnimation _rise = CurvedAnimation(
     parent: widget.animation,
     curve: MotionTokens.decelerate,
   );
   late final Animation<Offset> _offset = Tween<Offset>(
-    begin: const Offset(0, 0.035),
+    begin: const Offset(0, 0.025),
     end: Offset.zero,
+  ).animate(_rise);
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.99,
+    end: 1.0,
   ).animate(_rise);
 
   @override
@@ -161,7 +171,14 @@ class _StageTransitionState extends State<_StageTransition> {
     if (motionReduced(context)) return widget.child;
     return FadeTransition(
       opacity: _fade,
-      child: SlideTransition(position: _offset, child: widget.child),
+      child: SlideTransition(
+        position: _offset,
+        child: ScaleTransition(
+          scale: _scale,
+          alignment: Alignment.topCenter,
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

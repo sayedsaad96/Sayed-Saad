@@ -335,6 +335,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactEmailCopied => 'Email copied to clipboard';
 
   @override
+  String get contactWhatsappLabel => 'WhatsApp';
+
+  @override
+  String get contactCopyWhatsappButton => 'Copy number';
+
+  @override
+  String get contactWhatsappCopied => 'Number copied to clipboard';
+
+  @override
   String get contactFormTitle => 'Project inquiry';
 
   @override
@@ -357,7 +366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactFormDisabledNotice =>
-      'The online inquiry form is disabled on this build because no submission endpoint is configured. Please reach out directly by email or LinkedIn.';
+      'The online inquiry form is disabled on this build because no submission endpoint is configured. Please reach out directly by email, WhatsApp, or LinkedIn.';
 
   @override
   String get contactFieldNameLabel => 'Your name';
@@ -421,13 +430,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactErrorBody =>
-      'Something prevented the submission from completing. Please retry or email directly instead.';
+      'Something prevented the submission from completing. Please retry or reach out directly by email or WhatsApp instead.';
 
   @override
   String get contactRetryButton => 'Retry';
 
   @override
   String get contactEmailInsteadButton => 'Send by email instead';
+
+  @override
+  String get contactWhatsappInsteadButton => 'Send via WhatsApp instead';
 
   @override
   String get projectTypeMobile => 'Mobile app';

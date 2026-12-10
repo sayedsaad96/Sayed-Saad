@@ -39,6 +39,20 @@ class ContactInquiry {
   }
 }
 
+String _inquirySummaryBody({
+  required String name,
+  required String email,
+  required String projectTypeLabel,
+  required String message,
+}) {
+  return '''
+Name: ${name.trim()}
+Email: ${email.trim()}
+Project type: $projectTypeLabel
+
+${message.trim()}''';
+}
+
 /// Builds a `mailto:` draft addressed to the site owner that carries the
 /// same inquiry the HTTP relay would have sent. This is the fallback for
 /// visitors whose submission failed (for example while the relay address
@@ -51,19 +65,38 @@ Uri inquiryMailtoUri({
   required String message,
 }) {
   final subject = 'Project inquiry ($projectTypeLabel) — ${name.trim()}';
-  final body =
-      '''
-Name: ${name.trim()}
-Email: ${email.trim()}
-Project type: $projectTypeLabel
-
-${message.trim()}''';
+  final body = _inquirySummaryBody(
+    name: name,
+    email: email,
+    projectTypeLabel: projectTypeLabel,
+    message: message,
+  );
   // encodeComponent (not queryParameters) so spaces and newlines become
   // %20/%0A, which every mail client decodes inside a mailto draft.
   return Uri.parse(
     'mailto:${recipientEmail.trim()}'
     '?subject=${Uri.encodeComponent(subject)}'
     '&body=${Uri.encodeComponent(body)}',
+  );
+}
+
+/// Builds a `https://wa.me/` chat link prefilled with the visitor's inquiry.
+Uri inquiryWhatsappUri({
+  required String whatsappNumber,
+  required String name,
+  required String email,
+  required String projectTypeLabel,
+  required String message,
+}) {
+  final body = _inquirySummaryBody(
+    name: name,
+    email: email,
+    projectTypeLabel: projectTypeLabel,
+    message: message,
+  );
+  final text = 'Project inquiry ($projectTypeLabel) — ${name.trim()}\n\n$body';
+  return Uri.parse(
+    'https://wa.me/${whatsappNumber.trim()}?text=${Uri.encodeComponent(text)}',
   );
 }
 

@@ -8,6 +8,7 @@ import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
+import 'package:sayed_saad_portfolio/core/widgets/cairo_clock.dart';
 import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
@@ -36,7 +37,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
   final FocusNode _emailFocus = FocusNode();
   final FocusNode _messageFocus = FocusNode();
 
-  bool _emailCopied = false;
+  final Set<String> _copiedChannels = <String>{};
 
   @override
   void initState() {
@@ -70,13 +71,63 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
     }
   }
 
-  Future<void> _copyEmail(String email) async {
-    await Clipboard.setData(ClipboardData(text: email));
+  Future<void> _copyChannelValue(String channelId, String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    setState(() => _emailCopied = true);
+    setState(() => _copiedChannels.add(channelId));
     Future<void>.delayed(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _emailCopied = false);
+      if (mounted) {
+        setState(() => _copiedChannels.remove(channelId));
+      }
     });
+  }
+
+  List<Widget> _buildDirectChannelBlock({
+    required BuildContext context,
+    required String channelId,
+    required String heading,
+    required String displayValue,
+    required Uri uri,
+    required String copyLabel,
+    required String copiedLabel,
+    String? linkSemanticLabel,
+  }) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final caption = type.overline().copyWith(color: colors.textMuted);
+    final copied = _copiedChannels.contains(channelId);
+
+    return <Widget>[
+      Text(heading, style: caption),
+      const SizedBox(height: Spacing.xs),
+      // Keep the contact value on one line by scaling down inside narrow
+      // columns instead of breaking mid-address or mid-number.
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: PortfolioTextLink(
+          label: bidiIsolate(displayValue),
+          externalUri: uri,
+          textStyle: type.lead20,
+          showArrow: true,
+          semanticLabel: linkSemanticLabel,
+        ),
+      ),
+      const SizedBox(height: Spacing.sm),
+      PortfolioButton(
+        label: copied ? copiedLabel : copyLabel,
+        variant: PortfolioButtonVariant.secondary,
+        leading: GlyphIcon(
+          copied ? Glyph.check : Glyph.copy,
+          size: 18,
+          color: colors.textPrimary,
+        ),
+        onPressed: () => _copyChannelValue(channelId, displayValue),
+      ),
+      const SizedBox(height: Spacing.lg),
+      Container(height: 1, color: colors.line),
+      const SizedBox(height: Spacing.lg),
+    ];
   }
 
   @override
@@ -118,6 +169,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SectionHeader(
+                  indexLabel: '06',
                   eyebrow: l10n.sectionContactEyebrow,
                   title: l10n.sectionContactTitle,
                   lead: l10n.sectionContactLead,
@@ -215,41 +267,46 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (config.contactEmail != null && config.emailUri != null) ...[
-          Text(l10n.contactEmailLabel, style: caption),
-          const SizedBox(height: Spacing.xs),
-          // An address must never split mid-word, so shrink it to fit the
-          // column instead of letting the line breaker cut it at any glyph.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: PortfolioTextLink(
-              label: bidiIsolate(config.contactEmail!),
-              externalUri: config.emailUri,
-              textStyle: type.lead20,
-              showArrow: true,
-            ),
+        if (config.contactEmail != null && config.emailUri != null)
+          ..._buildDirectChannelBlock(
+            context: context,
+            channelId: 'email',
+            heading: l10n.contactEmailLabel,
+            displayValue: config.contactEmail!,
+            uri: config.emailUri!,
+            copyLabel: l10n.contactCopyEmailButton,
+            copiedLabel: l10n.contactEmailCopied,
           ),
-          const SizedBox(height: Spacing.sm),
-          PortfolioButton(
-            label: _emailCopied
-                ? l10n.contactEmailCopied
-                : l10n.contactCopyEmailButton,
-            variant: PortfolioButtonVariant.secondary,
-            leading: GlyphIcon(
-              _emailCopied ? Glyph.check : Glyph.copy,
-              size: 18,
-              color: colors.textPrimary,
-            ),
-            onPressed: () => _copyEmail(config.contactEmail!),
+        if (config.whatsappDisplayNumber != null && config.whatsappUri != null)
+          ..._buildDirectChannelBlock(
+            context: context,
+            channelId: 'whatsapp',
+            heading: l10n.contactWhatsappLabel,
+            displayValue: config.whatsappDisplayNumber!,
+            uri: config.whatsappUri!,
+            copyLabel: l10n.contactCopyWhatsappButton,
+            copiedLabel: l10n.contactWhatsappCopied,
+            linkSemanticLabel:
+                '${l10n.contactWhatsappLabel}: ${config.whatsappDisplayNumber!}',
           ),
-          const SizedBox(height: Spacing.lg),
-          Container(height: 1, color: colors.line),
-          const SizedBox(height: Spacing.lg),
-        ],
         Text(l10n.contactChannelsHeading, style: caption),
         const SizedBox(height: Spacing.sm),
         Wrap(spacing: Spacing.xs, runSpacing: Spacing.xs, children: profiles),
+        const SizedBox(height: Spacing.xl),
+        Container(height: 1, color: colors.line),
+        const SizedBox(height: Spacing.md),
+        Wrap(
+          spacing: Spacing.md,
+          runSpacing: Spacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const CairoClock(),
+            Text(
+              l10n.siteLocationCairo,
+              style: type.label14.copyWith(color: colors.textMuted),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -280,14 +337,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
         return Container(
           padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
-            // Mostly opaque night glass: a hairline edge and a faint top
-            // light over the aurora, without a live backdrop blur behind a
-            // large form.
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xF20D201A), Color(0xE60B1B16)],
-            ),
+            color: colors.nightRaised,
             borderRadius: Radii.panel,
             border: Border.all(color: colors.lineStrong),
             boxShadow: PortfolioShadows.card(colors),
@@ -295,6 +345,17 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Container(width: 24, height: 2, color: colors.sand),
+                  const SizedBox(width: Spacing.sm),
+                  Text(
+                    '06 / ${l10n.contactFormTitle}',
+                    style: type.telemetry(color: colors.sand),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.sm),
               Text(
                 l10n.contactFormTitle,
                 style: type.heading24.copyWith(color: colors.textPrimary),
@@ -357,12 +418,11 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                                 actionLabel: l10n.contactRetryButton,
                                 onAction: () =>
                                     _submitForm(localeCode, selectedType),
-                                secondaryLabel: config.contactEmail == null
-                                    ? null
-                                    : l10n.contactEmailInsteadButton,
-                                secondaryUri: config.contactEmail == null
-                                    ? null
-                                    : inquiryMailtoUri(
+                                fallbackLinks: <({String label, Uri uri})>[
+                                  if (config.contactEmail != null)
+                                    (
+                                      label: l10n.contactEmailInsteadButton,
+                                      uri: inquiryMailtoUri(
                                         recipientEmail: config.contactEmail!,
                                         name: _nameController.text,
                                         email: _emailController.text,
@@ -372,6 +432,22 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                                         ),
                                         message: _messageController.text,
                                       ),
+                                    ),
+                                  if (config.whatsappNumber != null)
+                                    (
+                                      label: l10n.contactWhatsappInsteadButton,
+                                      uri: inquiryWhatsappUri(
+                                        whatsappNumber: config.whatsappNumber!,
+                                        name: _nameController.text,
+                                        email: _emailController.text,
+                                        projectTypeLabel: _projectTypeLabel(
+                                          l10n,
+                                          selectedType,
+                                        ),
+                                        message: _messageController.text,
+                                      ),
+                                    ),
+                                ],
                               ),
                               const SizedBox(height: Spacing.md),
                             ],
@@ -475,6 +551,7 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                                   ? l10n.contactSubmittingButton
                                   : l10n.contactSubmitButton,
                               trailingArrow: !submitting,
+                              magnetic: enabled && !submitting,
                               onPressed: (enabled && !submitting)
                                   ? () => _submitForm(localeCode, selectedType)
                                   : null,
@@ -489,33 +566,29 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
                               ),
                             ),
                             const SizedBox(height: Spacing.xs),
-                            for (final step in <String>[
+                            for (final entry in <String>[
                               l10n.contactNextStepOne,
                               l10n.contactNextStepTwo,
                               l10n.contactNextStepThree,
-                            ])
+                            ].asMap().entries)
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  top: Spacing.xxs,
-                                ),
+                                padding: const EdgeInsets.only(top: Spacing.xs),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 7),
-                                      child: Container(
-                                        width: 5,
-                                        height: 5,
-                                        decoration: BoxDecoration(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        bidiIsolate('0${entry.key + 1}'),
+                                        style: type.telemetry(
                                           color: colors.nileLight,
-                                          borderRadius: Radii.subtle,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: Spacing.sm),
                                     Expanded(
                                       child: Text(
-                                        step,
+                                        entry.value,
                                         style: type.label14.copyWith(
                                           color: colors.textSecondary,
                                         ),
@@ -627,8 +700,7 @@ class _FeedbackBanner extends StatelessWidget {
     required this.color,
     required this.actionLabel,
     required this.onAction,
-    this.secondaryLabel,
-    this.secondaryUri,
+    this.fallbackLinks = const <({String label, Uri uri})>[],
   });
 
   final String title;
@@ -637,10 +709,9 @@ class _FeedbackBanner extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onAction;
 
-  /// Optional fallback route under the primary action, used on the error
-  /// banner to offer a prefilled `mailto:` draft to the site owner.
-  final String? secondaryLabel;
-  final Uri? secondaryUri;
+  /// Optional fallback routes under the primary action, used on the error
+  /// banner to offer prefilled email or WhatsApp drafts to the site owner.
+  final List<({String label, Uri uri})> fallbackLinks;
 
   @override
   Widget build(BuildContext context) {
@@ -678,12 +749,19 @@ class _FeedbackBanner extends StatelessWidget {
               variant: PortfolioButtonVariant.secondary,
               onPressed: onAction,
             ),
-            if (secondaryLabel != null && secondaryUri != null) ...[
+            if (fallbackLinks.isNotEmpty) ...[
               const SizedBox(height: Spacing.sm),
-              PortfolioTextLink(
-                label: secondaryLabel!,
-                externalUri: secondaryUri!,
-                showArrow: true,
+              Wrap(
+                spacing: Spacing.lg,
+                runSpacing: Spacing.xs,
+                children: [
+                  for (final link in fallbackLinks)
+                    PortfolioTextLink(
+                      label: link.label,
+                      externalUri: link.uri,
+                      showArrow: true,
+                    ),
+                ],
               ),
             ],
           ],

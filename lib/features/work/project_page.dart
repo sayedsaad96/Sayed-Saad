@@ -21,9 +21,19 @@ import 'package:sayed_saad_portfolio/features/work/widgets/project_badges.dart';
 import 'package:sayed_saad_portfolio/features/work/widgets/project_plate.dart';
 import 'package:sayed_saad_portfolio/features/work/widgets/screenshot_shelf.dart';
 
-/// One case study. The lead screenshot that was tapped flies into the middle
-/// of a fan of the project's screens, beside the name at page scale; the
-/// story and the facts follow in two columns.
+Color _stageColorFor(String slug) {
+  return switch (slug) {
+    'talia-quran' => Palette.stageEmerald,
+    'annex-group' => Palette.stageSlate,
+    'taskloom' => Palette.stageSage,
+    'talentedin' => Palette.stageIndigo,
+    _ => Palette.nightDeep,
+  };
+}
+
+/// Editorial case study monograph: an interactive single-device stage with
+/// direct screen switching, quick-access links, an inline visual gallery
+/// interlude, numbered engineering decisions, and adjacent project plates.
 class ProjectPage extends ConsumerWidget {
   const ProjectPage({super.key, required this.slug});
 
@@ -45,64 +55,20 @@ class ProjectPage extends ConsumerWidget {
     return AppShell(
       child: SectionShell(
         surface: SectionSurface.stage,
-        topPadding: Spacing.xxxl,
+        topPadding: Spacing.xxl,
         bottomPadding: Spacing.xxxl,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final tier = LayoutTier.fromWidth(constraints.maxWidth);
             final expanded = tier == LayoutTier.expanded;
 
-            Widget screen(ProjectScreenshot shot, Size size) => Image.asset(
-              shot.assetPath,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.medium,
-              cacheWidth: (size.width * 2).round(),
-            );
-
-            // Only the lead screen carries the shared-element tag, so a
-            // single picture travels between the card and this page.
-            final Widget visual = shots.isEmpty
-                ? MonogramTile(initials: monogramFor(project))
-                : DeviceFan(
-                    centerLabel: shots.first.caption.of(context),
-                    center: (context, size) => Hero(
-                      tag: projectHeroTag(project.slug),
-                      child: screen(shots.first, size),
-                    ),
-                    start: shots.length > 1
-                        ? (context, size) => screen(shots[1], size)
-                        : null,
-                    end: shots.length > 2
-                        ? (context, size) => screen(shots[2], size)
-                        : null,
-                    startLabel: shots.length > 1
-                        ? shots[1].caption.of(context)
-                        : null,
-                    endLabel: shots.length > 2
-                        ? shots[2].caption.of(context)
-                        : null,
-                    // The centre is left still for the incoming flight; the
-                    // wings open out behind it.
-                    wrap: (phone, index) => index == 1
-                        ? phone
-                        : HeroReveal(
-                            delay: Duration(milliseconds: 120 + index * 80),
-                            offsetY: 30,
-                            fromScale: 0.92,
-                            child: phone,
-                          ),
-                  );
-
-            final showcase = Align(
-              alignment: Alignment.center,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: expanded ? 460 : 380),
-                child: InteractiveDeviceFrame(child: visual),
-              ),
+            final Widget showcase = _CaseStudyInteractiveStage(
+              project: project,
+              expanded: expanded,
             );
 
             final intro = HeroReveal(
-              offsetY: 28,
+              offsetY: 24,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -125,12 +91,13 @@ class ProjectPage extends ConsumerWidget {
                             label: localizedStatusLabel(l10n, project),
                             isSand: project.status == ProjectStatus.published,
                           ),
-                          Text(
-                            project.lastUpdated.of(context),
-                            style: type.label14.copyWith(
-                              color: colors.textMuted,
+                          if (projectHasReleaseDate(project))
+                            Text(
+                              project.lastUpdated.of(context),
+                              style: type.label14.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ],
@@ -156,6 +123,23 @@ class ProjectPage extends ConsumerWidget {
                       style: type.lead20.copyWith(color: colors.textSecondary),
                     ),
                   ),
+                  if (project.links.isNotEmpty) ...[
+                    const SizedBox(height: Spacing.lg),
+                    Wrap(
+                      spacing: Spacing.sm,
+                      runSpacing: Spacing.xs,
+                      children: [
+                        for (final link in project.links)
+                          PortfolioTextLink(
+                            label: localizedLinkLabel(l10n, link.kind),
+                            externalUri: link.uri,
+                            showArrow: true,
+                            pill: true,
+                            outlined: true,
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             );
@@ -178,9 +162,67 @@ class ProjectPage extends ConsumerWidget {
                     ],
                   );
 
-            // Selection is scoped to the prose, so the links and the shelf
-            // around it keep their own pointer behaviour.
-            final narrative = SelectionArea(
+            final problemAndObjectives = expanded
+                ? IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: AtelierPlate(
+                            borderRadius: Radii.card,
+                            backgroundColor: colors.nightRaised,
+                            padding: const EdgeInsets.all(Spacing.lg),
+                            child: _CaseStudyBlock(
+                              heading: l10n.caseStudyProblemHeading,
+                              paragraphs: <String>[project.problem.of(context)],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Spacing.lg),
+                        Expanded(
+                          child: AtelierPlate(
+                            borderRadius: Radii.card,
+                            backgroundColor: colors.nightRaised,
+                            padding: const EdgeInsets.all(Spacing.lg),
+                            child: _CaseStudyBullets(
+                              heading: l10n.caseStudyObjectivesHeading,
+                              items: project.objectives
+                                  .map((item) => item.of(context))
+                                  .toList(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AtelierPlate(
+                        borderRadius: Radii.card,
+                        backgroundColor: colors.nightRaised,
+                        padding: const EdgeInsets.all(Spacing.lg),
+                        child: _CaseStudyBlock(
+                          heading: l10n.caseStudyProblemHeading,
+                          paragraphs: <String>[project.problem.of(context)],
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      AtelierPlate(
+                        borderRadius: Radii.card,
+                        backgroundColor: colors.nightRaised,
+                        padding: const EdgeInsets.all(Spacing.lg),
+                        child: _CaseStudyBullets(
+                          heading: l10n.caseStudyObjectivesHeading,
+                          items: project.objectives
+                              .map((item) => item.of(context))
+                              .toList(),
+                        ),
+                      ),
+                    ],
+                  );
+
+            final productStory = SelectionArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -189,10 +231,7 @@ class ProjectPage extends ConsumerWidget {
                     paragraphs: <String>[project.summary.of(context)],
                   ),
                   const SizedBox(height: Spacing.xl),
-                  _CaseStudyBlock(
-                    heading: l10n.caseStudyProblemHeading,
-                    paragraphs: <String>[project.problem.of(context)],
-                  ),
+                  problemAndObjectives,
                   const SizedBox(height: Spacing.xl),
                   _CaseStudyBullets(
                     heading: l10n.caseStudyUsersHeading,
@@ -200,14 +239,34 @@ class ProjectPage extends ConsumerWidget {
                         .map((item) => item.of(context))
                         .toList(),
                   ),
-                  const SizedBox(height: Spacing.xl),
-                  _CaseStudyBullets(
-                    heading: l10n.caseStudyObjectivesHeading,
-                    items: project.objectives
-                        .map((item) => item.of(context))
-                        .toList(),
-                  ),
-                  const SizedBox(height: Spacing.xl),
+                ],
+              ),
+            );
+
+            final facts = _CaseStudyFacts(project: project);
+
+            final Widget topStory = expanded
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 8, child: productStory),
+                      const SizedBox(width: Spacing.xxl),
+                      Expanded(flex: 4, child: facts),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      productStory,
+                      const SizedBox(height: Spacing.xl),
+                      facts,
+                    ],
+                  );
+
+            final engineeringStory = SelectionArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   _CaseStudyBullets(
                     heading: l10n.caseStudyWhatItDoesHeading,
                     items: project.whatItDoes
@@ -222,7 +281,7 @@ class ProjectPage extends ConsumerWidget {
                         .toList(),
                   ),
                   const SizedBox(height: Spacing.xl),
-                  _CaseStudyBullets(
+                  _EngineeringDecisionsLedger(
                     heading: l10n.caseStudyDecisionsHeading,
                     items: project.engineeringDecisions
                         .map((item) => item.of(context))
@@ -236,41 +295,19 @@ class ProjectPage extends ConsumerWidget {
               ),
             );
 
-            final facts = _CaseStudyFacts(project: project);
-
-            final Widget story = expanded
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 8, child: narrative),
-                      const SizedBox(width: Spacing.xxl),
-                      Expanded(flex: 4, child: facts),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      narrative,
-                      const SizedBox(height: Spacing.xl),
-                      facts,
-                    ],
-                  );
-
             final adjacentLinks = <Widget>[
               if (adjacent.previous case final previous?)
-                PortfolioTextLink(
-                  label:
-                      '${l10n.caseStudyPrevProject}: ${previous.title.of(context)}',
-                  textStyle: type.heading24,
-                  leading: const GlyphIcon(Glyph.arrowBack, size: 22),
+                _AdjacentPlate(
+                  caption: l10n.caseStudyPrevProject,
+                  title: previous.title.of(context),
+                  isNext: false,
                   onTap: () => context.goApp('/work/${previous.slug}'),
                 ),
               if (adjacent.next case final next?)
-                PortfolioTextLink(
-                  label:
-                      '${l10n.caseStudyNextProject}: ${next.title.of(context)}',
-                  textStyle: type.heading24,
-                  showArrow: true,
+                _AdjacentPlate(
+                  caption: l10n.caseStudyNextProject,
+                  title: next.title.of(context),
+                  isNext: true,
                   onTap: () => context.goApp('/work/${next.slug}'),
                 ),
             ];
@@ -279,15 +316,19 @@ class ProjectPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 opening,
-                const SizedBox(height: Spacing.xxxl),
+                const SizedBox(height: Spacing.xxl),
                 Container(height: 1, color: colors.line),
                 const SizedBox(height: Spacing.xl),
-                ScrollReveal(child: story),
+                ScrollReveal(child: topStory),
                 if (shots.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.xxxl),
-                  Container(height: 1, color: colors.line),
-                  const SizedBox(height: Spacing.xl),
-                  ScrollReveal(
+                  const SizedBox(height: Spacing.xxl),
+                  AtelierPlate(
+                    borderRadius: Radii.panel,
+                    backgroundColor: _stageColorFor(project.slug),
+                    borderColor: colors.lineStrong,
+                    padding: EdgeInsets.all(
+                      tier == LayoutTier.compact ? Spacing.lg : Spacing.xl,
+                    ),
                     child: ScreenshotShelf(
                       screenshots: shots,
                       itemHeight: switch (tier) {
@@ -298,6 +339,8 @@ class ProjectPage extends ConsumerWidget {
                     ),
                   ),
                 ],
+                const SizedBox(height: Spacing.xxl),
+                ScrollReveal(child: engineeringStory),
                 const SizedBox(height: Spacing.xxxl),
                 ScrollReveal(
                   child: _CaseStudyCta(
@@ -320,23 +363,236 @@ class ProjectPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: Spacing.xxxl),
                 Container(height: 1, color: colors.line),
-                const SizedBox(height: Spacing.sm),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final link in adjacentLinks)
-                      Padding(
-                        padding: const EdgeInsets.only(top: Spacing.xs),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: link,
-                        ),
-                      ),
-                  ],
-                ),
+                const SizedBox(height: Spacing.lg),
+                if (adjacentLinks.length == 2 && !tier.isCompact)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: adjacentLinks[0]),
+                        const SizedBox(width: Spacing.lg),
+                        Expanded(child: adjacentLinks[1]),
+                      ],
+                    ),
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < adjacentLinks.length; i++) ...[
+                        if (i > 0) const SizedBox(height: Spacing.md),
+                        adjacentLinks[i],
+                      ],
+                    ],
+                  ),
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+extension on LayoutTier {
+  bool get isCompact => this == LayoutTier.compact;
+}
+
+/// Interactive single-screen device stage on the case study hero: switches
+/// smoothly between verified app screens while preserving the lead Hero tag.
+class _CaseStudyInteractiveStage extends StatefulWidget {
+  const _CaseStudyInteractiveStage({
+    required this.project,
+    required this.expanded,
+  });
+
+  final Project project;
+  final bool expanded;
+
+  @override
+  State<_CaseStudyInteractiveStage> createState() =>
+      _CaseStudyInteractiveStageState();
+}
+
+class _CaseStudyInteractiveStageState
+    extends State<_CaseStudyInteractiveStage> {
+  int _selected = 0;
+
+  @override
+  void didUpdateWidget(covariant _CaseStudyInteractiveStage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.project.slug != widget.project.slug) _selected = 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
+    final shots = widget.project.screenshots;
+
+    if (shots.isEmpty) {
+      return AtelierPlate(
+        borderRadius: Radii.panel,
+        backgroundColor: colors.nightDeep,
+        borderColor: colors.lineStrong,
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Center(
+          child: InteractiveDeviceFrame(
+            child: MonogramTile(
+              initials: monogramFor(widget.project),
+              size: widget.expanded ? 220 : 180,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final safeIndex = _selected.clamp(0, shots.length - 1);
+    final current = shots[safeIndex];
+    final phoneWidth = widget.expanded ? 226.0 : 200.0;
+    final phoneHeight = phoneWidth / current.aspectRatio;
+
+    Widget buildScreen(ProjectScreenshot shot, {required bool useHero}) {
+      final img = Image.asset(
+        shot.assetPath,
+        key: ValueKey<String>(shot.assetPath),
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        cacheWidth: (phoneWidth * 2).round(),
+      );
+      if (!useHero) return img;
+      return Hero(tag: projectHeroTag(widget.project.slug), child: img);
+    }
+
+    return AtelierPlate(
+      borderRadius: Radii.panel,
+      backgroundColor: _stageColorFor(widget.project.slug),
+      borderColor: colors.lineStrong,
+      spotlight: true,
+      padding: EdgeInsets.all(widget.expanded ? Spacing.lg : Spacing.md),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.project.title.of(context),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.label14.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Text(
+                bidiIsolate('0${safeIndex + 1} / 0${shots.length}'),
+                style: type.telemetry(color: colors.nileLight),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.md),
+          InteractiveDeviceFrame(
+            child: PhoneFrame(
+              screenWidth: phoneWidth,
+              screenHeight: phoneHeight,
+              semanticLabel: current.caption.of(context),
+              child: AnimatedSwitcher(
+                duration: reduced ? Duration.zero : MotionTokens.base,
+                switchInCurve: MotionTokens.decelerate,
+                child: buildScreen(current, useHero: safeIndex == 0),
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.md),
+          Text(
+            current.caption.of(context),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: type.label14.copyWith(color: colors.textSecondary),
+          ),
+          if (shots.length > 1) ...[
+            const SizedBox(height: Spacing.sm),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                for (var i = 0; i < shots.length; i++)
+                  _ShotDot(
+                    index: i,
+                    selected: i == safeIndex,
+                    label: shots[i].caption.of(context),
+                    onTap: () => setState(() => _selected = i),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ShotDot extends StatelessWidget {
+  const _ShotDot({
+    required this.index,
+    required this.selected,
+    required this.label,
+    required this.onTap,
+  });
+
+  final int index;
+  final bool selected;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 44),
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: selected
+                      ? colors.sand
+                      : colors.nightDeep.withValues(alpha: 0.72),
+                  borderRadius: Radii.subtle,
+                  border: Border.all(
+                    color: selected ? colors.sand : colors.lineStrong,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
+                  child: Text(
+                    '0${index + 1}',
+                    style: type.telemetry(
+                      color: selected ? colors.night : colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -423,6 +679,67 @@ class _CaseStudyBullets extends StatelessWidget {
   }
 }
 
+class _EngineeringDecisionsLedger extends StatelessWidget {
+  const _EngineeringDecisionsLedger({
+    required this.heading,
+    required this.items,
+  });
+
+  final String heading;
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _CaseStudyHeading(heading),
+        const SizedBox(height: Spacing.md),
+        AtelierPlate(
+          borderRadius: Radii.card,
+          backgroundColor: colors.nightRaised,
+          borderColor: colors.lineStrong,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Container(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  decoration: BoxDecoration(
+                    border: i + 1 < items.length
+                        ? Border(bottom: BorderSide(color: colors.line))
+                        : null,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bidiIsolate('0${i + 1}'),
+                        style: type.telemetry(color: colors.sand),
+                      ),
+                      const SizedBox(width: Spacing.lg),
+                      Expanded(
+                        child: Text(
+                          items[i],
+                          style: type.body16.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _CaseStudyHeading extends StatelessWidget {
   const _CaseStudyHeading(this.label);
 
@@ -443,8 +760,6 @@ class _CaseStudyHeading extends StatelessWidget {
   }
 }
 
-/// A claim that is backed by a public listing or release, set apart from the
-/// narrative so it cannot be mistaken for a marketing estimate.
 class _CaseStudyOutcome extends StatelessWidget {
   const _CaseStudyOutcome({required this.text});
 
@@ -505,8 +820,6 @@ class _CaseStudyOutcome extends StatelessWidget {
   }
 }
 
-/// Closing conversion band: the case study ends on the problem the visitor
-/// may share, not on a dead end.
 class _CaseStudyCta extends StatelessWidget {
   const _CaseStudyCta({required this.onDiscuss});
 
@@ -518,18 +831,12 @@ class _CaseStudyCta extends StatelessWidget {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
 
-    return Container(
-      width: double.infinity,
+    return AtelierPlate(
+      borderRadius: Radii.panel,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.sand.withValues(alpha: 0.38),
+      spotlight: true,
       padding: const EdgeInsets.all(Spacing.xl),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[colors.forestElevated, colors.nightDeep],
-        ),
-        borderRadius: Radii.panel,
-        border: Border.all(color: colors.lineStrong),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -551,6 +858,7 @@ class _CaseStudyCta extends StatelessWidget {
           PortfolioButton(
             label: l10n.caseStudyCtaButton,
             trailingArrow: true,
+            magnetic: true,
             onPressed: onDiscuss,
           ),
         ],
@@ -559,7 +867,53 @@ class _CaseStudyCta extends StatelessWidget {
   }
 }
 
-/// Status, role, platforms, stack and links on one ruled panel.
+class _AdjacentPlate extends StatelessWidget {
+  const _AdjacentPlate({
+    required this.caption,
+    required this.title,
+    required this.isNext,
+    required this.onTap,
+  });
+
+  final String caption;
+  final String title;
+  final bool isNext;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+
+    return AtelierPlate(
+      borderRadius: Radii.card,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.line,
+      spotlight: true,
+      padding: const EdgeInsets.all(Spacing.lg),
+      child: Column(
+        crossAxisAlignment: isNext
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            caption,
+            style: type.overline().copyWith(color: colors.textMuted),
+          ),
+          const SizedBox(height: Spacing.xs),
+          PortfolioTextLink(
+            label: '$caption: $title',
+            textStyle: type.heading24,
+            leading: isNext ? null : const GlyphIcon(Glyph.arrowBack, size: 22),
+            showArrow: isNext,
+            onTap: onTap,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CaseStudyFacts extends StatelessWidget {
   const _CaseStudyFacts({required this.project});
 
@@ -571,10 +925,10 @@ class _CaseStudyFacts extends StatelessWidget {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
 
-    return InteractiveCardSurface(
+    return AtelierPlate(
       borderRadius: Radii.panel,
-      enableLift: false,
-      spotlight: false,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.lineStrong,
       padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,10 +946,11 @@ class _CaseStudyFacts extends StatelessWidget {
                     .map((platform) => bidiIsolate(platform.of(context)))
                     .join(' · '),
               ),
-              (
-                label: l10n.caseStudyFactsUpdated,
-                value: project.lastUpdated.of(context),
-              ),
+              if (projectHasReleaseDate(project))
+                (
+                  label: l10n.caseStudyFactsUpdated,
+                  value: project.lastUpdated.of(context),
+                ),
             ],
           ),
           const SizedBox(height: Spacing.md),

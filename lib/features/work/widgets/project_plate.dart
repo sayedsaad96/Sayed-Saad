@@ -28,11 +28,22 @@ String localizedStatusLabel(AppLocalizations l10n, Project project) {
   };
 }
 
-/// Status pill and the last update date, as one quiet line.
+/// A release date only exists once a project ships. In-development work uses
+/// the status pill as its single state marker instead of repeating the same
+/// words in an "updated" field.
+bool projectHasReleaseDate(Project project) =>
+    project.status != ProjectStatus.inDevelopment;
+
+/// Shared-element tag of a project's lead screenshot, so it can fly from any
+/// showcase plate onto the case study page.
+String projectHeroTag(String slug) => 'project-screen-$slug';
+
+/// Optional index badge, publishing state, and last update date.
 class _ProjectMeta extends StatelessWidget {
-  const _ProjectMeta({required this.project});
+  const _ProjectMeta({required this.project, this.indexLabel});
 
   final Project project;
+  final String? indexLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -45,14 +56,19 @@ class _ProjectMeta extends StatelessWidget {
       runSpacing: Spacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (indexLabel case final idx?) ...[
+          Text(idx, style: type.telemetry(color: colors.nileLight)),
+          Container(width: 12, height: 1, color: colors.lineStrong),
+        ],
         StatusBadge(
           label: localizedStatusLabel(l10n, project),
           isSand: project.status == ProjectStatus.published,
         ),
-        Text(
-          project.lastUpdated.of(context),
-          style: type.label14.copyWith(color: colors.textMuted),
-        ),
+        if (projectHasReleaseDate(project))
+          Text(
+            project.lastUpdated.of(context),
+            style: type.label14.copyWith(color: colors.textMuted),
+          ),
       ],
     );
   }
@@ -88,12 +104,8 @@ class _ProjectLinks extends StatelessWidget {
   }
 }
 
-/// Shared-element tag of a project's lead screenshot, so it can fly from any
-/// card onto the project page.
-String projectHeroTag(String slug) => 'project-screen-$slug';
-
-/// One store screenshot in a phone frame; the picture zooms slightly under
-/// the cursor.
+/// One store screenshot in a slim architectural phone frame; zooms slightly
+/// inside its clip under the cursor.
 class _FramedShot extends StatelessWidget {
   const _FramedShot({required this.shot, required this.height, this.heroTag});
 
@@ -127,8 +139,8 @@ class _FramedShot extends StatelessWidget {
   }
 }
 
-/// Two screenshots leaning against each other, for narrow tiles. The lead
-/// screenshot sits in front.
+/// Two screenshots offset with architectural perspective depth, keeping the lead
+/// screenshot foremost.
 class _ShotPair extends StatelessWidget {
   const _ShotPair({required this.shots, required this.height, this.heroTag});
 
@@ -143,53 +155,57 @@ class _ShotPair extends StatelessWidget {
       return _FramedShot(shot: shots.first, height: height, heroTag: heroTag);
     }
     final frameWidth = height * shots.first.aspectRatio + PhoneFrame.bezel * 2;
-    final offset = frameWidth * 0.62;
+    final offset = frameWidth * 0.68;
 
-    return SizedBox(
-      width: frameWidth + offset,
-      height: height + PhoneFrame.bezel * 2 + Spacing.md,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            start: 0,
-            top: Spacing.md,
-            child: Transform.rotate(
-              angle: -0.06,
-              child: _FramedShot(shot: shots[1], height: height),
-            ),
-          ),
-          PositionedDirectional(
-            start: offset,
-            top: 0,
-            child: Transform.rotate(
-              angle: 0.04,
-              child: _FramedShot(
-                shot: shots[0],
-                height: height,
-                heroTag: heroTag,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.center,
+      child: SizedBox(
+        width: frameWidth + offset,
+        height: height + PhoneFrame.bezel * 2 + Spacing.md,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            PositionedDirectional(
+              start: offset,
+              top: Spacing.md,
+              child: Transform.rotate(
+                angle: 0.045,
+                child: _FramedShot(shot: shots[1], height: height * 0.94),
               ),
             ),
-          ),
-        ],
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              child: Transform.rotate(
+                angle: -0.035,
+                child: _FramedShot(
+                  shot: shots[0],
+                  height: height,
+                  heroTag: heroTag,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Typographic tile for a project that has no screenshots to show: its
-/// initials, outlined over a hairline grid. Decorative by design.
+/// Typographic blueprint tile for a project without UI screenshots yet:
+/// outlined monogram over a hairline coordinate grid.
 class MonogramTile extends StatelessWidget {
-  const MonogramTile({super.key, required this.initials});
+  const MonogramTile({super.key, required this.initials, this.size = 184});
 
   final String initials;
-
-  static const double size = 184;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
-    final fontSize = size * 0.46;
+    final fontSize = size * 0.44;
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
@@ -201,27 +217,32 @@ class MonogramTile extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: Radii.card,
-          border: Border.all(color: colors.line),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0x14FFFFFF), Color(0x05FFFFFF)],
-          ),
+          border: Border.all(color: colors.lineStrong),
+          color: colors.nightDeep,
         ),
         child: CustomPaint(
           painter: _HairlineGridPainter(color: colors.line),
-          child: Center(
-            child: MediaQuery.withNoTextScaling(
-              child: Text(
-                initials,
-                style: type.displayLg.copyWith(
-                  fontSize: fontSize,
-                  height: 1,
-                  letterSpacing: -0.04 * fontSize,
-                  foreground: outline,
+          child: Stack(
+            children: [
+              Center(
+                child: MediaQuery.withNoTextScaling(
+                  child: Text(
+                    initials,
+                    style: type.displayLg.copyWith(
+                      fontSize: fontSize,
+                      height: 1,
+                      letterSpacing: -0.04 * fontSize,
+                      foreground: outline,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              PositionedDirectional(
+                top: 10,
+                start: 10,
+                child: PulsingBeacon(color: colors.nileLight, size: 5.5),
+              ),
+            ],
           ),
         ),
       ),
@@ -237,7 +258,7 @@ class _HairlineGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withValues(alpha: 0.6)
+      ..color = color.withValues(alpha: 0.75)
       ..strokeWidth = 1;
     for (var i = 1; i < 4; i++) {
       final x = size.width * i / 4;
@@ -262,21 +283,21 @@ String monogramFor(Project project) {
       .join();
 }
 
-/// The featured project as one wide stage: its story, facts and links on the
-/// reading side, and a shelf of screenshots running off the far edge.
+/// 01 · Flagship wide stage: story, facts and links on the reading side, and a
+/// cinema shelf of screenshots on a deep emerald plinth.
 class FeaturedTaliaPlate extends StatelessWidget {
   const FeaturedTaliaPlate({
     super.key,
     required this.project,
     required this.onOpenCaseStudy,
     this.heroTag,
+    this.indexLabel = '01',
   });
 
   final Project project;
   final VoidCallback onOpenCaseStudy;
-
-  /// Tag given to the lead screenshot in the shelf.
   final String? heroTag;
+  final String? indexLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -287,10 +308,11 @@ class FeaturedTaliaPlate extends StatelessWidget {
         .map((platform) => bidiIsolate(platform.of(context)))
         .join(' · ');
 
-    return InteractiveCardSurface(
+    return AtelierPlate(
       borderRadius: Radii.panel,
-      enableLift: false,
-      spotlight: false,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.lineStrong,
+      spotlight: true,
       child: ClipRRect(
         borderRadius: Radii.panel,
         child: LayoutBuilder(
@@ -304,7 +326,7 @@ class FeaturedTaliaPlate extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ProjectMeta(project: project),
+                  _ProjectMeta(project: project, indexLabel: indexLabel),
                   const SizedBox(height: Spacing.md),
                   Text(
                     project.title.of(context),
@@ -333,10 +355,11 @@ class FeaturedTaliaPlate extends StatelessWidget {
                         label: l10n.caseStudyFactsPlatforms,
                         value: platformText,
                       ),
-                      (
-                        label: l10n.caseStudyFactsUpdated,
-                        value: project.lastUpdated.of(context),
-                      ),
+                      if (projectHasReleaseDate(project))
+                        (
+                          label: l10n.caseStudyFactsUpdated,
+                          value: project.lastUpdated.of(context),
+                        ),
                     ],
                   ),
                   const SizedBox(height: Spacing.md),
@@ -376,16 +399,19 @@ class FeaturedTaliaPlate extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   intro,
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Palette.stageEmerald,
+                      border: Border(top: BorderSide(color: colors.line)),
+                    ),
+                    padding: EdgeInsets.all(pad),
                     child: shelf,
                   ),
                 ],
               );
             }
 
-            // The shelf sits on its own darker stage, reaching the far edge
-            // of the plate, so the screenshots appear to run off it.
             return Stack(
               children: [
                 PositionedDirectional(
@@ -396,7 +422,7 @@ class FeaturedTaliaPlate extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.nightDeep.withValues(alpha: 0.55),
+                        color: Palette.stageEmerald,
                         border: BorderDirectional(
                           start: BorderSide(color: colors.line),
                         ),
@@ -426,8 +452,264 @@ class FeaturedTaliaPlate extends StatelessWidget {
   }
 }
 
-/// A project told in one card: status, title, tagline, a pair of screenshots
-/// and its links.
+/// 02 · Reversed editorial spread for Annex Group: visual stage on the reading
+/// start (slate atmospheric backdrop + staggered screens with parallax) and
+/// problem-led narrative on the end.
+class AnnexEditorialPlate extends StatelessWidget {
+  const AnnexEditorialPlate({
+    super.key,
+    required this.project,
+    required this.onOpenCaseStudy,
+    this.heroTag,
+    this.indexLabel = '02',
+  });
+
+  final Project project;
+  final VoidCallback onOpenCaseStudy;
+  final String? heroTag;
+  final String? indexLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final shots = project.screenshots.take(2).toList();
+
+    return AtelierPlate(
+      borderRadius: Radii.panel,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.lineStrong,
+      spotlight: true,
+      child: ClipRRect(
+        borderRadius: Radii.panel,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tier = LayoutTier.fromWidth(constraints.maxWidth);
+            final expanded = tier == LayoutTier.expanded;
+            final pad = tier == LayoutTier.compact ? Spacing.lg : Spacing.xl;
+
+            final visualStage = Container(
+              decoration: BoxDecoration(
+                color: Palette.stageSlate,
+                border: expanded
+                    ? BorderDirectional(end: BorderSide(color: colors.line))
+                    : Border(bottom: BorderSide(color: colors.line)),
+              ),
+              child: CustomPaint(
+                painter: _HairlineGridPainter(color: colors.line),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: pad,
+                    vertical: expanded ? Spacing.xxl : Spacing.xl,
+                  ),
+                  child: Center(
+                    child: Parallax(
+                      factor: 0.04,
+                      maxShift: 20,
+                      child: _ShotPair(
+                        shots: shots,
+                        height: expanded ? 280 : 220,
+                        heroTag: heroTag,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+
+            final story = Padding(
+              padding: EdgeInsets.all(pad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _ProjectMeta(project: project, indexLabel: indexLabel),
+                  const SizedBox(height: Spacing.md),
+                  Text(
+                    project.title.of(context),
+                    style: type
+                        .responsiveDisplayMd(tier)
+                        .copyWith(color: colors.textPrimary),
+                  ),
+                  const SizedBox(height: Spacing.xs),
+                  Text(
+                    project.tagline.of(context),
+                    style: type.lead20.copyWith(color: colors.textSecondary),
+                  ),
+                  const SizedBox(height: Spacing.md),
+                  Text(
+                    project.problem.of(context),
+                    style: type.body16.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: Spacing.lg),
+                  DefinitionList(
+                    entries: <DefinitionEntry>[
+                      (
+                        label: l10n.caseStudyFactsPlatforms,
+                        value: project.platforms
+                            .map((p) => bidiIsolate(p.of(context)))
+                            .join(' · '),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.md),
+                  Wrap(
+                    spacing: Spacing.xs,
+                    runSpacing: Spacing.xs,
+                    children: [
+                      for (final item in project.stack.take(6))
+                        StackTag(label: item),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.lg),
+                  _ProjectLinks(
+                    project: project,
+                    onOpenCaseStudy: onOpenCaseStudy,
+                  ),
+                ],
+              ),
+            );
+
+            if (!expanded) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [visualStage, story],
+              );
+            }
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 6, child: visualStage),
+                  Expanded(flex: 6, child: story),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// 05 · Full-width architectural blueprint plate for Mini Business OS (no
+/// mockups, keeping strictly to verified project reality).
+class MiniOsBlueprintPlate extends StatelessWidget {
+  const MiniOsBlueprintPlate({
+    super.key,
+    required this.project,
+    required this.onOpenCaseStudy,
+    this.indexLabel = '05',
+  });
+
+  final Project project;
+  final VoidCallback onOpenCaseStudy;
+  final String? indexLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+
+    return AtelierPlate(
+      borderRadius: Radii.panel,
+      backgroundColor: colors.nightDeep,
+      borderColor: colors.lineStrong,
+      spotlight: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tier = LayoutTier.fromWidth(constraints.maxWidth);
+          final expanded = tier == LayoutTier.expanded;
+          final pad = tier == LayoutTier.compact ? Spacing.lg : Spacing.xl;
+
+          final blueprintPanel = Padding(
+            padding: EdgeInsets.all(pad),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                MonogramTile(
+                  initials: monogramFor(project),
+                  size: expanded ? 196 : 156,
+                ),
+                const SizedBox(height: Spacing.md),
+                Text(
+                  project.platforms
+                      .map((p) => bidiIsolate(p.of(context)))
+                      .join(' · '),
+                  style: type.label14.copyWith(color: colors.nileLight),
+                ),
+              ],
+            ),
+          );
+
+          final narrative = Padding(
+            padding: EdgeInsets.all(pad),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ProjectMeta(project: project, indexLabel: indexLabel),
+                const SizedBox(height: Spacing.md),
+                Text(
+                  project.title.of(context),
+                  style: type
+                      .responsiveDisplayMd(tier)
+                      .copyWith(color: colors.textPrimary),
+                ),
+                const SizedBox(height: Spacing.xs),
+                Text(
+                  project.tagline.of(context),
+                  style: type.lead20.copyWith(color: colors.textSecondary),
+                ),
+                const SizedBox(height: Spacing.md),
+                Text(
+                  project.summary.of(context),
+                  style: type.body16.copyWith(color: colors.textMuted),
+                ),
+                const SizedBox(height: Spacing.lg),
+                Wrap(
+                  spacing: Spacing.xs,
+                  runSpacing: Spacing.xs,
+                  children: [
+                    for (final item in project.stack) StackTag(label: item),
+                  ],
+                ),
+                const SizedBox(height: Spacing.lg),
+                Container(height: 1, color: colors.line),
+                const SizedBox(height: Spacing.xs),
+                _ProjectLinks(
+                  project: project,
+                  onOpenCaseStudy: onOpenCaseStudy,
+                ),
+              ],
+            ),
+          );
+
+          if (!expanded) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [blueprintPanel, narrative],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(flex: 4, child: blueprintPanel),
+              Container(width: 1, height: 260, color: colors.line),
+              Expanded(flex: 8, child: narrative),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Editorial showcase card with a tinted visual stage for its phone frames.
 class SpreadProjectPlate extends StatelessWidget {
   const SpreadProjectPlate({
     super.key,
@@ -435,13 +717,16 @@ class SpreadProjectPlate extends StatelessWidget {
     required this.onOpenCaseStudy,
     this.maxScreenshots = 2,
     this.heroTag,
+    this.stageTint,
+    this.indexLabel,
   });
 
-  /// Tag given to the lead screenshot.
   final String? heroTag;
   final Project project;
   final VoidCallback onOpenCaseStudy;
   final int maxScreenshots;
+  final Color? stageTint;
+  final String? indexLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -451,68 +736,107 @@ class SpreadProjectPlate extends StatelessWidget {
 
     return InteractiveCardSurface(
       borderRadius: Radii.card,
-      padding: const EdgeInsets.all(Spacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ProjectMeta(project: project),
-              const SizedBox(height: Spacing.md),
-              Text(
-                project.title.of(context),
-                style: type.heading24.copyWith(color: colors.textPrimary),
-              ),
-              const SizedBox(height: Spacing.xs),
-              Text(
-                project.tagline.of(context),
-                style: type.body16.copyWith(color: colors.textSecondary),
-              ),
-              if (previewShots.isNotEmpty) ...[
-                const SizedBox(height: Spacing.lg),
-                Wrap(
-                  spacing: Spacing.lg,
-                  runSpacing: Spacing.lg,
-                  children: [
-                    for (var i = 0; i < previewShots.length; i++)
-                      _FramedShot(
-                        shot: previewShots[i],
-                        height: 230,
-                        heroTag: i == 0 ? heroTag : null,
+      backgroundColor: colors.nightRaised,
+      hoverBackgroundColor: colors.surface,
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: Radii.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (previewShots.isNotEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.lg,
+                      vertical: Spacing.xl,
+                    ),
+                    decoration: BoxDecoration(
+                      color: stageTint ?? Palette.stageSage,
+                      border: Border(bottom: BorderSide(color: colors.line)),
+                    ),
+                    child: Center(
+                      child: Wrap(
+                        spacing: Spacing.lg,
+                        runSpacing: Spacing.lg,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (var i = 0; i < previewShots.length; i++)
+                            _FramedShot(
+                              shot: previewShots[i],
+                              height: 224,
+                              heroTag: i == 0 ? heroTag : null,
+                            ),
+                        ],
                       ),
-                  ],
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg,
+                    Spacing.lg,
+                    Spacing.lg,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ProjectMeta(project: project, indexLabel: indexLabel),
+                      const SizedBox(height: Spacing.md),
+                      Text(
+                        project.title.of(context),
+                        style: type.heading24.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        project.tagline.of(context),
+                        style: type.body16.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: Spacing.lg),
-              Wrap(
-                spacing: Spacing.xs,
-                runSpacing: Spacing.xs,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Spacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final item in project.stack.take(5))
-                    StackTag(label: item),
+                  Wrap(
+                    spacing: Spacing.xs,
+                    runSpacing: Spacing.xs,
+                    children: [
+                      for (final item in project.stack.take(5))
+                        StackTag(label: item),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.md),
+                  Container(height: 1, color: colors.line),
+                  const SizedBox(height: Spacing.xs),
+                  _ProjectLinks(
+                    project: project,
+                    onOpenCaseStudy: onOpenCaseStudy,
+                  ),
                 ],
               ),
-              const SizedBox(height: Spacing.md),
-              Container(height: 1, color: colors.line),
-              const SizedBox(height: Spacing.xs),
-              _ProjectLinks(project: project, onOpenCaseStudy: onOpenCaseStudy),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Compact project card for the grid tiles. With [split] the text and the
-/// picture sit side by side; otherwise the picture follows the text.
+/// Compact architectural project tile: pairs narrative with either an angled
+/// screenshot duo on a tinted plinth or an architectural monogram.
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
@@ -520,14 +844,16 @@ class ProjectTile extends StatelessWidget {
     required this.onOpenCaseStudy,
     this.split = false,
     this.heroTag,
+    this.stageTint,
+    this.indexLabel,
   });
 
   final Project project;
   final VoidCallback onOpenCaseStudy;
   final bool split;
-
-  /// Tag given to the lead screenshot.
   final String? heroTag;
+  final Color? stageTint;
+  final String? indexLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -537,57 +863,86 @@ class ProjectTile extends StatelessWidget {
 
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _ProjectMeta(project: project),
-        const SizedBox(height: Spacing.sm),
-        Text(
-          project.title.of(context),
-          style: type.heading24.copyWith(color: colors.textPrimary),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ProjectMeta(project: project, indexLabel: indexLabel),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              project.title.of(context),
+              style: type.heading24.copyWith(color: colors.textPrimary),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              project.platforms
+                  .map((platform) => bidiIsolate(platform.of(context)))
+                  .join(' · '),
+              style: type.label14.copyWith(color: colors.textMuted),
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              project.tagline.of(context),
+              style: type.body16.copyWith(color: colors.textSecondary),
+            ),
+            const SizedBox(height: Spacing.md),
+            Wrap(
+              spacing: Spacing.xs,
+              runSpacing: Spacing.xs,
+              children: [
+                for (final item in project.stack.take(4)) StackTag(label: item),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          project.platforms
-              .map((platform) => bidiIsolate(platform.of(context)))
-              .join(' · '),
-          style: type.label14.copyWith(color: colors.textMuted),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Spacing.md),
+            Container(height: 1, color: colors.line),
+            const SizedBox(height: Spacing.xs),
+            _ProjectLinks(project: project, onOpenCaseStudy: onOpenCaseStudy),
+          ],
         ),
-        const SizedBox(height: Spacing.sm),
-        Text(
-          project.tagline.of(context),
-          style: type.body16.copyWith(color: colors.textSecondary),
-        ),
-        const SizedBox(height: Spacing.md),
-        _ProjectLinks(project: project, onOpenCaseStudy: onOpenCaseStudy),
       ],
     );
 
-    // Projects still without screenshots get their initials instead of a
-    // mock-up: nothing on the site shows an interface that does not exist.
-    final Widget visual = Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: shots.isEmpty
-          ? MonogramTile(initials: monogramFor(project))
-          : _ShotPair(shots: shots, height: 180, heroTag: heroTag),
+    final Widget visual = Container(
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: stageTint ?? Palette.stageIndigo,
+        borderRadius: Radii.control,
+        border: Border.all(color: colors.line),
+      ),
+      child: Center(
+        child: shots.isEmpty
+            ? MonogramTile(initials: monogramFor(project), size: 156)
+            : _ShotPair(shots: shots, height: 184, heroTag: heroTag),
+      ),
     );
 
     return InteractiveCardSurface(
       borderRadius: Radii.card,
+      backgroundColor: colors.nightRaised,
+      hoverBackgroundColor: colors.surface,
       padding: const EdgeInsets.all(Spacing.lg),
       child: !split
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                text,
-                const SizedBox(height: Spacing.lg),
                 visual,
+                const SizedBox(height: Spacing.lg),
+                text,
               ],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(flex: 5, child: text),
+                Expanded(flex: 6, child: text),
                 const SizedBox(width: Spacing.xl),
-                Expanded(flex: 4, child: visual),
+                Expanded(flex: 5, child: visual),
               ],
             ),
     );
