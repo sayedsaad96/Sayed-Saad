@@ -94,8 +94,8 @@ final List<Project> portfolioProjects = <Project>[
       ),
     ],
     outcome: const LocalizedText(
-      en: 'Published on Google Play.',
-      ar: 'منشور على Google Play.',
+      en: 'A published, offline-first Quran companion brings reading, listening, and memorization together for adults and children.',
+      ar: 'تطبيق قرآن منشور يعمل بلا اتصال أولاً ويجمع القراءة والاستماع والحفظ للكبار والأطفال.',
     ),
     status: ProjectStatus.published,
     role: const LocalizedText(
@@ -278,8 +278,8 @@ final List<Project> portfolioProjects = <Project>[
       ),
     ],
     outcome: const LocalizedText(
-      en: 'Published on Google Play for authorized sales teams.',
-      ar: 'منشور على Google Play لفرق المبيعات المصرّح لها.',
+      en: 'A published field-sales app brings orders, customer records, and Arabic PDF documents together for authorized teams.',
+      ar: 'تطبيق مبيعات ميدانية منشور يجمع الطلبات وسجلات العملاء ومستندات PDF العربية للفرق المصرّح لها.',
     ),
     status: ProjectStatus.published,
     role: const LocalizedText(

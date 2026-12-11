@@ -11,6 +11,63 @@ import 'package:sayed_saad_portfolio/features/contact/application/contact_contro
 import 'package:sayed_saad_portfolio/features/content/domain/content_models.dart';
 
 void main() {
+  testWidgets('Mobile visitor can open the featured work and contact from it', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final router = createPortfolioRouter(
+      initialLocation: '/',
+      clockOverride: DateTime.utc(2026, 12, 4, 15, 30),
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          localStorageProvider.overrideWithValue(
+            MemoryKeyValueStore(const <String, String>{
+              'sayed_saad_portfolio_locale': 'en',
+            }),
+          ),
+        ],
+        child: SayedPortfolioApp(router: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('See how I built Talia Quran'));
+    await tester.pumpAndSettle();
+    expect(find.text('What shipped'), findsOneWidget);
+
+    final secondScreen = find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.label ==
+              'Screen 2: Custom memorization plan builder',
+    );
+    await tester.ensureVisible(secondScreen);
+    await tester.pumpAndSettle();
+    await tester.tap(secondScreen);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Semantics>(secondScreen).properties.selected, isTrue);
+
+    final contact = find.text('Discuss a similar project').first;
+    await tester.ensureVisible(contact);
+    await tester.pumpAndSettle();
+    await tester.tap(contact);
+    await tester.pumpAndSettle();
+    expect(
+      find.text("Let's discuss your product.").hitTestable(),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'Service action pre-selects project type and scrolls to contact section',
     (WidgetTester tester) async {

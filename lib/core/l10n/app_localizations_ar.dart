@@ -106,20 +106,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heroEyebrow => 'مطوّر Flutter مستقل · القاهرة';
 
   @override
-  String get heroHeadline => 'فكرتك. في أيدي عملائك. تُستخدم كلَّ يوم.';
+  String get heroHeadline => 'من فكرتك إلى تطبيق جاهز للإطلاق';
 
   @override
   String get heroBrandStatement => 'عقلية المطوّر. منظور الأعمال.';
 
   @override
   String get heroSubheadline =>
-      'أبني منتجات رقمية تحل مشكلات أعمال حقيقية — تطبيقات ثنائية اللغة بالعربية والإنجليزية، وأنظمة تعمل بلا اتصال أولاً، وأدوات عملية تصمد في الاستخدام اليومي.';
+      'نحدّد معًا ما يحتاجه المستخدم، ثم أبني نسخة أولى يمكنك تجربتها وتطويرها بناءً على الملاحظات.';
 
   @override
-  String get heroCtaStartProject => 'لنبنِ مشروعك';
+  String get heroCtaStartProject => 'شاركني فكرتك';
 
   @override
-  String get heroCtaSeeWork => 'استكشف أعمالي';
+  String get heroCtaFeaturedProject => 'شاهد كيف بنيت تالية القرآن';
 
   @override
   String get headerCtaStartProject => 'ابدأ مشروعاً';
@@ -131,7 +131,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heroProofLink => 'صفحة المطور على Google Play';
 
   @override
-  String get heroPhoneCaption => 'تالية القرآن — Google Play';
+  String get heroPhoneCaption => 'قراءة المصحف دون اتصال';
 
   @override
   String get sectionWorkEyebrow => 'أعمال مختارة';

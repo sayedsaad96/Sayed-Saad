@@ -69,8 +69,8 @@ void main() {
         await tester.pumpAndSettle();
 
         final expectedHeadline = lang == 'ar'
-            ? 'فكرتك. في أيدي عملائك. تُستخدم كلَّ يوم.'
-            : "Your idea. In your customers' hands. Used every day.";
+            ? 'من فكرتك إلى تطبيق جاهز للإطلاق'
+            : 'From your idea to a launch-ready app.';
         expect(find.text(expectedHeadline), findsOneWidget);
 
         final direction = Directionality.of(

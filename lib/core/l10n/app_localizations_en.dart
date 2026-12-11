@@ -107,21 +107,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heroEyebrow => 'Independent Flutter Developer · Cairo';
 
   @override
-  String get heroHeadline =>
-      'Your idea. In your customers\' hands. Used every day.';
+  String get heroHeadline => 'From your idea to a launch-ready app.';
 
   @override
   String get heroBrandStatement => 'Developer mindset. Business perspective.';
 
   @override
   String get heroSubheadline =>
-      'I build digital products that solve real business problems — bilingual Arabic and English apps, offline-first systems, and practical tools that hold up in daily use.';
+      'We define what users need, then I build a first version you can test and refine with feedback.';
 
   @override
-  String get heroCtaStartProject => 'Let\'s Build Your Project';
+  String get heroCtaStartProject => 'Share your idea';
 
   @override
-  String get heroCtaSeeWork => 'Explore My Work';
+  String get heroCtaFeaturedProject => 'See how I built Talia Quran';
 
   @override
   String get headerCtaStartProject => 'Start a project';
@@ -133,7 +132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heroProofLink => 'Google Play profile';
 
   @override
-  String get heroPhoneCaption => 'Talia Quran — Google Play';
+  String get heroPhoneCaption => 'Read the Mushaf offline';
 
   @override
   String get sectionWorkEyebrow => 'Selected work';

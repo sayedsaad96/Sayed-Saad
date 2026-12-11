@@ -6,7 +6,6 @@ import 'package:sayed_saad_portfolio/core/design/motion.dart';
 import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
-import 'package:sayed_saad_portfolio/core/localization/locale_controller.dart';
 import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
 import 'package:sayed_saad_portfolio/core/widgets/device_fan.dart';
 import 'package:sayed_saad_portfolio/core/widgets/glyphs.dart';
@@ -15,19 +14,17 @@ import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/work/data/projects.dart';
 import 'package:sayed_saad_portfolio/features/work/domain/project.dart';
 
-/// Opening stage under drifting atelier light and coordinate grid:
-/// choreographed masked headline reveals, bilingual counterpoint, magnetic
-/// primary action, proof strip, and an interactive multi-screen Talia stage.
+/// Introduces the portfolio's specialty beside a preview of Talia Quran.
 class HeroSection extends ConsumerWidget {
   const HeroSection({
     super.key,
     required this.onStartProject,
-    required this.onSeeWork,
+    required this.onOpenFeaturedProject,
     required this.onOpenAllProjects,
   });
 
   final VoidCallback onStartProject;
-  final VoidCallback onSeeWork;
+  final VoidCallback onOpenFeaturedProject;
   final VoidCallback onOpenAllProjects;
 
   static const Duration _beat = Duration(milliseconds: 75);
@@ -37,18 +34,9 @@ class HeroSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = PortfolioColors.of(context);
     final locale = Localizations.localeOf(context);
-    final isArabic = locale.languageCode == 'ar';
     final textScale = MediaQuery.textScalerOf(context).scale(100) / 100;
     final type = PortfolioTypography.forLocale(locale, textScale: textScale);
-    final oppositeType = PortfolioTypography.forLocale(
-      isArabic ? enLocale : arLocale,
-      textScale: textScale,
-    );
     final config = ref.watch(siteConfigProvider);
-
-    const secondaryHeadlineAr = 'فكرتك. في أيدي عملائك. تُستخدم كلَّ يوم.';
-    const secondaryHeadlineEn =
-        "Your idea. In your customers' hands. Used every day.";
 
     final talia = findProjectBySlug('talia-quran')!;
 
@@ -98,68 +86,8 @@ class HeroSection extends ConsumerWidget {
             ),
           );
 
-          final echo = HeroReveal(
-            delay: _beat * 2,
-            offsetY: 16,
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 3,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: colors.nileLight.withValues(alpha: 0.75),
-                      borderRadius: Radii.subtle,
-                    ),
-                  ),
-                  const SizedBox(width: Spacing.sm),
-                  Flexible(
-                    child: Text(
-                      isArabic ? secondaryHeadlineEn : secondaryHeadlineAr,
-                      textDirection: isArabic
-                          ? TextDirection.ltr
-                          : TextDirection.rtl,
-                      textAlign: isArabic ? TextAlign.right : TextAlign.left,
-                      style: oppositeType.body18.copyWith(
-                        color: colors.nileLight,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-
-          final brandStatement = HeroReveal(
-            delay: _beat * 3,
-            offsetY: 14,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 18,
-                  height: 1,
-                  color: colors.sand.withValues(alpha: 0.85),
-                ),
-                const SizedBox(width: Spacing.sm),
-                Flexible(
-                  child: Text(
-                    l10n.heroBrandStatement,
-                    style: type.label14.copyWith(
-                      color: colors.sand,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: isArabic ? 0 : 0.25,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-
           final lead = HeroReveal(
-            delay: _beat * 4,
+            delay: _beat * 2,
             offsetY: 20,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
@@ -171,7 +99,7 @@ class HeroSection extends ConsumerWidget {
           );
 
           final actions = HeroReveal(
-            delay: _beat * 5,
+            delay: _beat * 3,
             offsetY: 18,
             child: Wrap(
               spacing: Spacing.md,
@@ -180,23 +108,28 @@ class HeroSection extends ConsumerWidget {
               children: [
                 PortfolioButton(
                   label: l10n.heroCtaStartProject,
-                  size: PortfolioButtonSize.large,
+                  size: expanded
+                      ? PortfolioButtonSize.large
+                      : PortfolioButtonSize.regular,
                   trailingArrow: true,
                   magnetic: true,
                   onPressed: onStartProject,
                 ),
                 PortfolioButton(
-                  label: l10n.heroCtaSeeWork,
-                  size: PortfolioButtonSize.large,
+                  label: l10n.heroCtaFeaturedProject,
+                  size: expanded
+                      ? PortfolioButtonSize.large
+                      : PortfolioButtonSize.regular,
                   variant: PortfolioButtonVariant.secondary,
-                  onPressed: onSeeWork,
+                  trailingArrow: true,
+                  onPressed: onOpenFeaturedProject,
                 ),
               ],
             ),
           );
 
           final proof = HeroReveal(
-            delay: _beat * 6,
+            delay: _beat * 4,
             offsetY: 14,
             child: Wrap(
               spacing: Spacing.lg,
@@ -238,30 +171,20 @@ class HeroSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               eyebrow,
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: expanded ? Spacing.md : Spacing.sm),
               headline,
-              const SizedBox(height: Spacing.md),
-              echo,
-              const SizedBox(height: Spacing.md),
-              brandStatement,
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: expanded ? Spacing.md : Spacing.sm),
               lead,
-              const SizedBox(height: Spacing.lg + 4),
+              SizedBox(height: expanded ? Spacing.lg + 4 : Spacing.md),
               actions,
-              const SizedBox(height: Spacing.lg),
-              proof,
+              if (expanded) ...[const SizedBox(height: Spacing.lg), proof],
             ],
           );
 
           final stage = HeroReveal(
-            delay: const Duration(milliseconds: 140),
-            offsetY: 28,
-            fromScale: 0.94,
-            child: _HeroInteractiveStage(
-              project: talia,
-              expanded: expanded,
-              onInspectProject: onSeeWork,
-            ),
+            offsetY: 12,
+            fromScale: 0.98,
+            child: _HeroInteractiveStage(project: talia, tier: tier),
           );
 
           return Column(
@@ -278,8 +201,10 @@ class HeroSection extends ConsumerWidget {
                 )
               else ...[
                 copy,
-                const SizedBox(height: Spacing.xl),
+                const SizedBox(height: Spacing.lg),
                 stage,
+                const SizedBox(height: Spacing.md),
+                proof,
               ],
               const SizedBox(height: Spacing.xl),
             ],
@@ -294,15 +219,10 @@ class HeroSection extends ConsumerWidget {
 /// paired with depth-offset companion screens and clickable screen-selector
 /// tabs so visitors can inspect real application screens right inside the Hero.
 class _HeroInteractiveStage extends StatefulWidget {
-  const _HeroInteractiveStage({
-    required this.project,
-    required this.expanded,
-    required this.onInspectProject,
-  });
+  const _HeroInteractiveStage({required this.project, required this.tier});
 
   final Project project;
-  final bool expanded;
-  final VoidCallback onInspectProject;
+  final LayoutTier tier;
 
   @override
   State<_HeroInteractiveStage> createState() => _HeroInteractiveStageState();
@@ -327,7 +247,13 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
 
     final current = slides[_selected.clamp(0, slides.length - 1)];
     final backAsset = slides[(_selected + 1) % slides.length].asset;
-    final phoneWidth = widget.expanded ? 228.0 : 204.0;
+    final expanded = widget.tier == LayoutTier.expanded;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final phoneWidth = switch (widget.tier) {
+      LayoutTier.compact => 156.0,
+      LayoutTier.medium => 204.0,
+      LayoutTier.expanded => 228.0,
+    };
     final phoneHeight = phoneWidth / PhoneFrame.aspectRatio;
 
     return Column(
@@ -338,7 +264,7 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
           backgroundColor: Palette.stageEmerald.withValues(alpha: 0.72),
           borderColor: colors.lineStrong,
           spotlight: true,
-          padding: EdgeInsets.all(widget.expanded ? Spacing.lg : Spacing.md),
+          padding: EdgeInsets.all(expanded ? Spacing.lg : Spacing.md),
           child: Column(
             children: [
               Row(
@@ -407,9 +333,12 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
                         ),
                         // Depth-offset companion screen tucked behind.
                         Transform.translate(
-                          offset: const Offset(56, 14),
+                          offset: Offset(
+                            isRtl ? -phoneWidth / 4 : phoneWidth / 4,
+                            14,
+                          ),
                           child: Transform.rotate(
-                            angle: 0.09,
+                            angle: isRtl ? -0.09 : 0.09,
                             child: Opacity(
                               opacity: 0.42,
                               child: ExcludeSemantics(
@@ -533,6 +462,7 @@ class _StageStepDotState extends State<_StageStepDot> {
       button: true,
       selected: widget.selected,
       label: widget.label,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,

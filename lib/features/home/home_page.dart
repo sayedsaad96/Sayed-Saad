@@ -227,18 +227,19 @@ class _HomePageState extends ConsumerState<HomePage> {
                   .read(fragmentScrollProvider.notifier)
                   .navigateToFragment(context, 'contact');
             },
-            onSeeWork: () {
+            onOpenFeaturedProject: () {
               ref
                   .read(analyticsProvider)
                   .track(
                     'cta_click',
                     path: '/',
                     locale: Localizations.localeOf(context).languageCode,
-                    properties: <String, Object?>{'cta': 'hero_see_work'},
+                    properties: <String, Object?>{
+                      'cta': 'hero_featured_case_study',
+                      'project': 'talia-quran',
+                    },
                   );
-              ref
-                  .read(fragmentScrollProvider.notifier)
-                  .navigateToFragment(context, 'work');
+              context.pushApp('/work/talia-quran');
             },
             onOpenAllProjects: () {
               ref

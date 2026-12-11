@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Your idea. In your customers\' hands. Used every day.'**
+  /// **'From your idea to a launch-ready app.'**
   String get heroHeadline;
 
   /// No description provided for @heroBrandStatement.
@@ -292,20 +292,20 @@ abstract class AppLocalizations {
   /// No description provided for @heroSubheadline.
   ///
   /// In en, this message translates to:
-  /// **'I build digital products that solve real business problems — bilingual Arabic and English apps, offline-first systems, and practical tools that hold up in daily use.'**
+  /// **'We define what users need, then I build a first version you can test and refine with feedback.'**
   String get heroSubheadline;
 
   /// No description provided for @heroCtaStartProject.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s Build Your Project'**
+  /// **'Share your idea'**
   String get heroCtaStartProject;
 
-  /// No description provided for @heroCtaSeeWork.
+  /// No description provided for @heroCtaFeaturedProject.
   ///
   /// In en, this message translates to:
-  /// **'Explore My Work'**
-  String get heroCtaSeeWork;
+  /// **'See how I built Talia Quran'**
+  String get heroCtaFeaturedProject;
 
   /// No description provided for @headerCtaStartProject.
   ///
@@ -328,7 +328,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroPhoneCaption.
   ///
   /// In en, this message translates to:
-  /// **'Talia Quran — Google Play'**
+  /// **'Read the Mushaf offline'**
   String get heroPhoneCaption;
 
   /// No description provided for @sectionWorkEyebrow.

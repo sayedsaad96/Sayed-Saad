@@ -49,8 +49,26 @@ class ProjectPage extends ConsumerWidget {
     final type = PortfolioTypography.of(context);
     final adjacent = adjacentProjectsFor(slug);
     final shots = project.screenshots;
+    final flagship = slug == 'talia-quran' || slug == 'annex-group';
 
     void go(String target) => context.goApp(target);
+
+    void discuss({bool fromOpening = false}) {
+      ref
+          .read(analyticsProvider)
+          .track(
+            'cta_click',
+            path: '/work/$slug',
+            locale: Localizations.localeOf(context).languageCode,
+            properties: <String, Object?>{
+              'cta': fromOpening
+                  ? 'case_study_opening_contact'
+                  : 'case_study_contact',
+              'project': slug,
+            },
+          );
+      go('/#contact');
+    }
 
     return AppShell(
       child: SectionShell(
@@ -61,10 +79,25 @@ class ProjectPage extends ConsumerWidget {
           builder: (context, constraints) {
             final tier = LayoutTier.fromWidth(constraints.maxWidth);
             final expanded = tier == LayoutTier.expanded;
-
             final Widget showcase = _CaseStudyInteractiveStage(
               project: project,
               expanded: expanded,
+              showThumbnails: flagship,
+            );
+
+            final links = Wrap(
+              spacing: Spacing.sm,
+              runSpacing: Spacing.xs,
+              children: [
+                for (final link in project.links)
+                  PortfolioTextLink(
+                    label: localizedLinkLabel(l10n, link.kind),
+                    externalUri: link.uri,
+                    showArrow: true,
+                    pill: true,
+                    outlined: true,
+                  ),
+              ],
             );
 
             final intro = HeroReveal(
@@ -123,22 +156,21 @@ class ProjectPage extends ConsumerWidget {
                       style: type.lead20.copyWith(color: colors.textSecondary),
                     ),
                   ),
-                  if (project.links.isNotEmpty) ...[
-                    const SizedBox(height: Spacing.lg),
-                    Wrap(
-                      spacing: Spacing.sm,
-                      runSpacing: Spacing.xs,
-                      children: [
-                        for (final link in project.links)
-                          PortfolioTextLink(
-                            label: localizedLinkLabel(l10n, link.kind),
-                            externalUri: link.uri,
-                            showArrow: true,
-                            pill: true,
-                            outlined: true,
-                          ),
-                      ],
+                  if (flagship) ...[
+                    const SizedBox(height: Spacing.md),
+                    PortfolioButton(
+                      label: l10n.caseStudyCtaButton,
+                      onPressed: () => discuss(fromOpening: true),
+                      trailingArrow: true,
                     ),
+                    if (expanded) ...[
+                      const SizedBox(height: Spacing.lg),
+                      _FlagshipSummary(project: project),
+                    ],
+                  ],
+                  if (project.links.isNotEmpty && (expanded || !flagship)) ...[
+                    const SizedBox(height: Spacing.lg),
+                    links,
                   ],
                 ],
               ),
@@ -146,7 +178,9 @@ class ProjectPage extends ConsumerWidget {
 
             final Widget opening = expanded
                 ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: flagship
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
                     children: [
                       Expanded(flex: 7, child: intro),
                       const SizedBox(width: Spacing.xxl),
@@ -154,11 +188,19 @@ class ProjectPage extends ConsumerWidget {
                     ],
                   )
                 : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       intro,
-                      const SizedBox(height: Spacing.xl),
+                      SizedBox(height: flagship ? Spacing.lg : Spacing.xl),
                       showcase,
+                      if (flagship) ...[
+                        const SizedBox(height: Spacing.lg),
+                        _FlagshipSummary(project: project),
+                        if (project.links.isNotEmpty) ...[
+                          const SizedBox(height: Spacing.md),
+                          links,
+                        ],
+                      ],
                     ],
                   );
 
@@ -342,25 +384,7 @@ class ProjectPage extends ConsumerWidget {
                 const SizedBox(height: Spacing.xxl),
                 ScrollReveal(child: engineeringStory),
                 const SizedBox(height: Spacing.xxxl),
-                ScrollReveal(
-                  child: _CaseStudyCta(
-                    onDiscuss: () {
-                      ref
-                          .read(analyticsProvider)
-                          .track(
-                            'cta_click',
-                            path: '/work/${project.slug}',
-                            locale: Localizations.localeOf(context)
-                                .languageCode,
-                            properties: <String, Object?>{
-                              'cta': 'case_study_contact',
-                              'project': project.slug,
-                            },
-                          );
-                      context.goApp('/#contact');
-                    },
-                  ),
-                ),
+                ScrollReveal(child: _CaseStudyCta(onDiscuss: discuss)),
                 const SizedBox(height: Spacing.xxxl),
                 Container(height: 1, color: colors.line),
                 const SizedBox(height: Spacing.lg),
@@ -394,6 +418,63 @@ class ProjectPage extends ConsumerWidget {
   }
 }
 
+class _FlagshipSummary extends StatelessWidget {
+  const _FlagshipSummary({required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final isTalia = project.slug == 'talia-quran';
+    final outcome = project.outcome;
+    final entries = <(LocalizedText, LocalizedText)>[
+      (
+        const LocalizedText(en: 'The challenge', ar: 'التحدي'),
+        isTalia
+            ? const LocalizedText(
+                en: 'Bring reading, listening and memorization into one offline-first practice.',
+                ar: 'جمع القراءة والاستماع والحفظ في تجربة واحدة تعمل بلا اتصال أولاً.',
+              )
+            : const LocalizedText(
+                en: 'Replace paper-based field sales with a connected order-to-invoice workflow.',
+                ar: 'تحويل المبيعات الميدانية الورقية إلى مسار متكامل من الطلب حتى الفاتورة.',
+              ),
+      ),
+      (const LocalizedText(en: 'My role', ar: 'دوري'), project.role),
+      if (outcome != null)
+        (const LocalizedText(en: 'What shipped', ar: 'ما أنجزته'), outcome),
+    ];
+    return AtelierPlate(
+      borderRadius: Radii.card,
+      backgroundColor: colors.nightRaised,
+      borderColor: colors.lineStrong,
+      padding: const EdgeInsets.all(Spacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) Divider(height: Spacing.lg, color: colors.line),
+            Text(
+              entries[i].$1.of(context),
+              style: type.label14.copyWith(
+                color: colors.sand,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: Spacing.xs),
+            Text(
+              entries[i].$2.of(context),
+              style: type.label14.copyWith(color: colors.textPrimary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 extension on LayoutTier {
   bool get isCompact => this == LayoutTier.compact;
 }
@@ -404,10 +485,12 @@ class _CaseStudyInteractiveStage extends StatefulWidget {
   const _CaseStudyInteractiveStage({
     required this.project,
     required this.expanded,
+    required this.showThumbnails,
   });
 
   final Project project;
   final bool expanded;
+  final bool showThumbnails;
 
   @override
   State<_CaseStudyInteractiveStage> createState() =>
@@ -452,6 +535,10 @@ class _CaseStudyInteractiveStageState
     final current = shots[safeIndex];
     final phoneWidth = widget.expanded ? 226.0 : 200.0;
     final phoneHeight = phoneWidth / current.aspectRatio;
+    final screenLabel = const LocalizedText(
+      en: 'Screen',
+      ar: 'الشاشة',
+    ).of(context);
 
     Widget buildScreen(ProjectScreenshot shot, {required bool useHero}) {
       final img = Image.asset(
@@ -508,12 +595,13 @@ class _CaseStudyInteractiveStageState
             ),
           ),
           const SizedBox(height: Spacing.md),
-          Text(
-            current.caption.of(context),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: type.label14.copyWith(color: colors.textSecondary),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              current.caption.of(context),
+              textAlign: TextAlign.center,
+              style: type.label14.copyWith(color: colors.textSecondary),
+            ),
           ),
           if (shots.length > 1) ...[
             const SizedBox(height: Spacing.sm),
@@ -526,7 +614,11 @@ class _CaseStudyInteractiveStageState
                   _ShotDot(
                     index: i,
                     selected: i == safeIndex,
-                    label: shots[i].caption.of(context),
+                    label:
+                        '$screenLabel ${i + 1}: ${shots[i].caption.of(context)}',
+                    thumbnailAsset: widget.showThumbnails
+                        ? shots[i].assetPath
+                        : null,
                     onTap: () => setState(() => _selected = i),
                   ),
               ],
@@ -544,54 +636,77 @@ class _ShotDot extends StatelessWidget {
     required this.selected,
     required this.label,
     required this.onTap,
+    this.thumbnailAsset,
   });
 
   final int index;
   final bool selected;
   final String label;
   final VoidCallback onTap;
+  final String? thumbnailAsset;
 
   @override
   Widget build(BuildContext context) {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
+    final asset = thumbnailAsset;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: InkWell(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 44),
-            child: Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: selected
-                      ? colors.sand
-                      : colors.nightDeep.withValues(alpha: 0.72),
-                  borderRadius: Radii.subtle,
-                  border: Border.all(
-                    color: selected ? colors.sand : colors.lineStrong,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  child: Text(
-                    '0${index + 1}',
-                    style: type.telemetry(
-                      color: selected ? colors.night : colors.textSecondary,
+        borderRadius: Radii.subtle,
+        focusColor: colors.nileLight,
+        child: SizedBox(
+          width: 44,
+          height: 48,
+          child: Center(
+            child: asset != null
+                ? Container(
+                    width: 40,
+                    height: 46,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      borderRadius: Radii.subtle,
+                      border: Border.all(
+                        color: selected ? colors.sand : colors.lineStrong,
+                        width: selected ? 2 : 1,
+                      ),
+                    ),
+                    child: Image.asset(
+                      asset,
+                      cacheWidth: 80,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      excludeFromSemantics: true,
+                    ),
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? colors.sand
+                          : colors.nightDeep.withValues(alpha: 0.72),
+                      borderRadius: Radii.subtle,
+                      border: Border.all(
+                        color: selected ? colors.sand : colors.lineStrong,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      child: Text(
+                        '0${index + 1}',
+                        style: type.telemetry(
+                          color: selected ? colors.night : colors.textSecondary,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
