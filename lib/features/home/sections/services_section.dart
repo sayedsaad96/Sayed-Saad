@@ -5,10 +5,20 @@ import 'package:sayed_saad_portfolio/core/design/tokens.dart';
 import 'package:sayed_saad_portfolio/core/design/typography.dart';
 import 'package:sayed_saad_portfolio/core/l10n/app_localizations.dart';
 import 'package:sayed_saad_portfolio/core/localization/localized_text.dart';
+import 'package:sayed_saad_portfolio/core/widgets/line_art.dart';
 import 'package:sayed_saad_portfolio/core/widgets/portfolio_link.dart';
 import 'package:sayed_saad_portfolio/core/widgets/section_shell.dart';
 import 'package:sayed_saad_portfolio/features/content/data/site_content.dart';
 import 'package:sayed_saad_portfolio/features/content/domain/content_models.dart';
+
+const List<LineGlyph> _serviceGlyphs = <LineGlyph>[
+  LineGlyph.interfaces,
+  LineGlyph.layers,
+  LineGlyph.checks,
+  LineGlyph.documents,
+  LineGlyph.cloud,
+  LineGlyph.storage,
+];
 
 /// Services as an interactive architectural ledger: numbered rows between
 /// hairline rules, hover edge bar, and one unmistakable CTA per service.
@@ -155,17 +165,40 @@ class _ServiceRowState extends State<_ServiceRow> {
     final active = _hovered && !reduced;
     final indexLabel = bidiIsolate('0${widget.index + 1}');
 
+    final glyph = _serviceGlyphs[widget.index % _serviceGlyphs.length];
+
     final titleBlock = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            indexLabel,
-            style: type.telemetry(
-              color: _hovered ? colors.sand : colors.nileLight,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              indexLabel,
+              style: type.telemetry(
+                color: _hovered ? colors.sand : colors.nileLight,
+              ),
             ),
-          ),
+            const SizedBox(height: Spacing.xs),
+            AnimatedContainer(
+              duration: duration,
+              curve: MotionTokens.easeOut,
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: _hovered
+                    ? colors.nileLight.withValues(alpha: 0.12)
+                    : colors.nightDeep.withValues(alpha: 0.72),
+                borderRadius: Radii.control,
+                border: Border.all(
+                  color: _hovered
+                      ? colors.nileLight.withValues(alpha: 0.5)
+                      : colors.line,
+                ),
+              ),
+              child: Center(child: LineGlyphIcon(glyph, size: 22)),
+            ),
+          ],
         ),
         const SizedBox(width: Spacing.md),
         Expanded(
@@ -247,20 +280,31 @@ class _ServiceRowState extends State<_ServiceRow> {
         ),
         decoration: BoxDecoration(
           color: _hovered
-              ? colors.surface.withValues(alpha: 0.45)
+              ? colors.surface.withValues(alpha: 0.55)
               : Colors.transparent,
+          gradient: _hovered
+              ? LinearGradient(
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                  colors: <Color>[
+                    colors.nileLight.withValues(alpha: 0.08),
+                    Colors.transparent,
+                  ],
+                  stops: const <double>[0.0, 0.55],
+                )
+              : null,
           border: Border(
             bottom: BorderSide(color: colors.line),
             left: rtl
                 ? BorderSide.none
                 : BorderSide(
                     color: _hovered ? colors.sand : Colors.transparent,
-                    width: 2,
+                    width: 2.5,
                   ),
             right: rtl
                 ? BorderSide(
                     color: _hovered ? colors.sand : Colors.transparent,
-                    width: 2,
+                    width: 2.5,
                   )
                 : BorderSide.none,
           ),

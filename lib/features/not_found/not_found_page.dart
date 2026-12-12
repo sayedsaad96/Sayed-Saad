@@ -39,8 +39,9 @@ class NotFoundPage extends StatelessWidget {
             ),
             child: AtelierPlate(
               borderRadius: Radii.panel,
-              backgroundColor: colors.nightDeep.withValues(alpha: 0.78),
+              backgroundColor: colors.nightDeep.withValues(alpha: 0.84),
               borderColor: colors.lineStrong,
+              accentColor: colors.nileLight,
               spotlight: true,
               padding: EdgeInsets.all(
                 LayoutTier.fromWidth(constraints.maxWidth) == LayoutTier.compact
@@ -73,17 +74,29 @@ class NotFoundPage extends StatelessWidget {
                     offsetY: 36,
                     blur: true,
                     child: ExcludeSemantics(
-                      child: MediaQuery.withNoTextScaling(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l10n.notFoundCode,
-                            style: type.displayXl.copyWith(
-                              fontSize: codeSize,
-                              height: 0.9,
-                              letterSpacing: -0.04 * codeSize,
-                              foreground: outline,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: const Alignment(-0.4, 0.0),
+                            radius: 0.9,
+                            colors: <Color>[
+                              colors.nileLight.withValues(alpha: 0.14),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                        child: MediaQuery.withNoTextScaling(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              l10n.notFoundCode,
+                              style: type.displayXl.copyWith(
+                                fontSize: codeSize,
+                                height: 0.9,
+                                letterSpacing: -0.04 * codeSize,
+                                foreground: outline,
+                              ),
                             ),
                           ),
                         ),

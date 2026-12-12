@@ -70,7 +70,17 @@ class _HorizontalTimeline extends StatelessWidget {
                 start: 7,
                 end: 7,
                 top: 11.5,
-                child: const DrawnLine(axis: Axis.horizontal),
+                child: DrawnLine(
+                  axis: Axis.horizontal,
+                  thickness: 1.5,
+                  gradient: LinearGradient(
+                    colors: <Color>[
+                      PortfolioColors.of(context).nileLight.withValues(alpha: 0.65),
+                      PortfolioColors.of(context).sand.withValues(alpha: 0.75),
+                      PortfolioColors.of(context).nileLight.withValues(alpha: 0.65),
+                    ],
+                  ),
+                ),
               ),
               Row(
                 children: [
@@ -129,7 +139,22 @@ class _VerticalTimeline extends StatelessWidget {
                             padding: const EdgeInsetsDirectional.only(
                               start: 6.5,
                             ),
-                            child: const DrawnLine(axis: Axis.vertical),
+                            child: DrawnLine(
+                              axis: Axis.vertical,
+                              thickness: 1.5,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  PortfolioColors.of(context)
+                                      .nileLight
+                                      .withValues(alpha: 0.65),
+                                  PortfolioColors.of(context)
+                                      .sand
+                                      .withValues(alpha: 0.75),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -176,7 +201,8 @@ class _ProcessStepState extends State<_ProcessStep> {
       ..strokeWidth = 1.6
       ..color = _hovered
           ? colors.sand
-          : colors.nileLight.withValues(alpha: 0.72);
+          : colors.nileLight.withValues(alpha: 0.78);
+    final lift = (!reduced && _hovered) ? -4.0 : 0.0;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -184,19 +210,41 @@ class _ProcessStepState extends State<_ProcessStep> {
       child: AnimatedContainer(
         duration: duration,
         curve: MotionTokens.easeOut,
-        padding: const EdgeInsets.all(Spacing.md),
+        transform: Matrix4.translationValues(0, lift, 0),
+        padding: const EdgeInsets.all(Spacing.lg),
         decoration: BoxDecoration(
           color: _hovered
-              ? colors.nightRaised.withValues(alpha: 0.9)
-              : Colors.transparent,
+              ? colors.surface.withValues(alpha: 0.85)
+              : colors.nightRaised.withValues(alpha: 0.65),
           borderRadius: Radii.card,
           border: Border.all(
-            color: _hovered ? colors.lineStrong : Colors.transparent,
+            color: _hovered
+                ? colors.nileLight.withValues(alpha: 0.45)
+                : colors.line,
+          ),
+          boxShadow: PortfolioShadows.card(
+            colors,
+            hovered: _hovered && !reduced,
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            AnimatedContainer(
+              duration: duration,
+              height: 2,
+              width: _hovered ? 48 : 24,
+              decoration: BoxDecoration(
+                borderRadius: Radii.pill,
+                gradient: LinearGradient(
+                  colors: <Color>[
+                    _hovered ? colors.sand : colors.nileLight,
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: Spacing.md),
             Semantics(
               label: widget.step.number,
               excludeSemantics: true,
@@ -276,16 +324,21 @@ class _TimelineNodeState extends State<_TimelineNode>
     final colors = PortfolioColors.of(context);
 
     final node = Container(
-      width: 14,
-      height: 14,
+      width: 16,
+      height: 16,
       decoration: BoxDecoration(
         color: colors.sand,
         shape: BoxShape.circle,
         border: Border.all(color: colors.night, width: 3),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: colors.sand.withValues(alpha: 0.45),
-            blurRadius: 14,
+            color: colors.sand.withValues(alpha: 0.55),
+            blurRadius: 16,
+            spreadRadius: 1,
+          ),
+          BoxShadow(
+            color: colors.nileLight.withValues(alpha: 0.25),
+            blurRadius: 22,
             spreadRadius: -2,
           ),
         ],

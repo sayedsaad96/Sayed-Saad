@@ -36,55 +36,95 @@ class PhoneFrame extends StatelessWidget {
 
     final screen = ClipRRect(
       borderRadius: BorderRadius.circular(radius - bezel),
-      child: child,
-    );
-
-    return Container(
-      width: screenWidth + bezel * 2,
-      height: screenHeight + bezel * 2,
-      padding: const EdgeInsets.all(bezel),
-      decoration: BoxDecoration(
-        color: const Color(0xFF020705),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: colors.lineStrong),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 24,
-            offset: Offset(0, 14),
-            spreadRadius: -8,
-          ),
-        ],
-      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (semanticLabel case final label?)
-            Semantics(
-              image: true,
-              label: label,
-              excludeSemantics: true,
-              child: screen,
-            )
-          else
-            ExcludeSemantics(child: screen),
-          // Speaker slot.
-          Positioned(
-            top: 7,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                width: (screenWidth * 0.26).clamp(28.0, 64.0),
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xB3000000),
-                  borderRadius: Radii.pill,
+          child,
+          // Faint diagonal studio glass glare across the upper-left corner.
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    Colors.white.withValues(alpha: 0.08),
+                    Colors.white.withValues(alpha: 0.0),
+                  ],
+                  stops: const <double>[0.0, 0.42],
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+
+    return Container(
+      width: screenWidth + bezel * 2,
+      height: screenHeight + bezel * 2,
+      padding: const EdgeInsets.all(1.5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            colors.nileLight.withValues(alpha: 0.38),
+            colors.lineStrong,
+            colors.sand.withValues(alpha: 0.24),
+          ],
+          stops: const <double>[0.0, 0.48, 1.0],
+        ),
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x73020608),
+            blurRadius: 28,
+            offset: Offset(0, 16),
+            spreadRadius: -8,
+          ),
+        ],
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(bezel - 1.5),
+        decoration: BoxDecoration(
+          color: const Color(0xFF03080B),
+          borderRadius: BorderRadius.circular(radius - 1.5),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (semanticLabel case final label?)
+              Semantics(
+                image: true,
+                label: label,
+                excludeSemantics: true,
+                child: screen,
+              )
+            else
+              ExcludeSemantics(child: screen),
+            // Sleek Dynamic Island / speaker capsule.
+            Positioned(
+              top: 6,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: (screenWidth * 0.22).clamp(24.0, 52.0),
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC020608),
+                    borderRadius: Radii.pill,
+                    border: Border.all(
+                      color: colors.line,
+                      width: 0.6,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

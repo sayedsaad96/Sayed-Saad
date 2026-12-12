@@ -99,12 +99,14 @@ class DrawnLine extends StatefulWidget {
     this.thickness = 1,
     this.duration = MotionTokens.draw,
     this.color,
+    this.gradient,
   });
 
   final Axis axis;
   final double thickness;
   final Duration duration;
   final Color? color;
+  final Gradient? gradient;
 
   @override
   State<DrawnLine> createState() => _DrawnLineState();
@@ -151,7 +153,10 @@ class _DrawnLineState extends State<DrawnLine>
       width: widget.axis == Axis.horizontal
           ? double.infinity
           : widget.thickness,
-      color: widget.color ?? colors.lineStrong,
+      decoration: BoxDecoration(
+        color: widget.gradient == null ? (widget.color ?? colors.lineStrong) : null,
+        gradient: widget.gradient,
+      ),
     );
     if (motionReduced(context)) return line;
 

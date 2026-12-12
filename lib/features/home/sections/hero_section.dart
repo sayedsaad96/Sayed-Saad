@@ -39,12 +39,25 @@ class HeroSection extends ConsumerWidget {
     final config = ref.watch(siteConfigProvider);
 
     final talia = findProjectBySlug('talia-quran')!;
+    const tickerItems = <String>[
+      'Flutter',
+      'Dart',
+      'Riverpod',
+      'BLoC / Cubit',
+      'GoRouter',
+      'Isar',
+      'Drift SQLite',
+      'Supabase',
+      'Firebase',
+      'Arabic RTL',
+      'Offline-First',
+    ];
 
     return SectionShell(
       surface: SectionSurface.stage,
       topPadding: Spacing.lg,
       bottomPadding: 0,
-      bleed: _StackTicker(items: talia.stack),
+      bleed: const _StackTicker(items: tickerItems),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final tier = LayoutTier.fromWidth(constraints.maxWidth);
@@ -52,23 +65,40 @@ class HeroSection extends ConsumerWidget {
 
           final eyebrow = HeroReveal(
             offsetY: 12,
-            child: Row(
-              children: [
-                PulsingBeacon(color: colors.nileLight, size: 6),
-                const SizedBox(width: Spacing.sm),
-                Container(
-                  width: 22,
-                  height: 1,
-                  color: colors.nileLight.withValues(alpha: 0.65),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.nightRaised.withValues(alpha: 0.78),
+                borderRadius: Radii.pill,
+                border: Border.all(
+                  color: colors.nileLight.withValues(alpha: 0.30),
                 ),
-                const SizedBox(width: Spacing.sm),
-                Flexible(
-                  child: Text(
-                    l10n.heroEyebrow,
-                    style: type.overline().copyWith(color: colors.nileLight),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: colors.nileLight.withValues(alpha: 0.10),
+                    blurRadius: 18,
+                    spreadRadius: -4,
                   ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.md,
+                  vertical: 7,
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PulsingBeacon(color: colors.nileLight, size: 6),
+                    const SizedBox(width: Spacing.xs + 2),
+                    Flexible(
+                      child: Text(
+                        l10n.heroEyebrow,
+                        style: type.overline().copyWith(color: colors.nileLight),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
 
@@ -77,11 +107,27 @@ class HeroSection extends ConsumerWidget {
             child: Semantics(
               header: true,
               headingLevel: 1,
-              child: Text(
-                l10n.heroHeadline,
-                style: type
-                    .responsiveHero(tier)
-                    .copyWith(color: colors.textPrimary),
+              child: ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) => LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: <Color>[
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFFE4F7F5),
+                    colors.sand,
+                  ],
+                  stops: const <double>[0.0, 0.62, 1.0],
+                ).createShader(
+                  bounds,
+                  textDirection: Directionality.of(context),
+                ),
+                child: Text(
+                  l10n.heroHeadline,
+                  style: type
+                      .responsiveHero(tier)
+                      .copyWith(color: colors.textPrimary),
+                ),
               ),
             ),
           );
@@ -131,39 +177,71 @@ class HeroSection extends ConsumerWidget {
           final proof = HeroReveal(
             delay: _beat * 4,
             offsetY: 14,
-            child: Wrap(
-              spacing: Spacing.lg,
-              runSpacing: Spacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.nightRaised.withValues(alpha: 0.56),
+                borderRadius: Radii.card,
+                border: Border.all(color: colors.line),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.md,
+                  vertical: Spacing.sm,
+                ),
+                child: Wrap(
+                  spacing: Spacing.lg,
+                  runSpacing: Spacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    GlyphIcon(Glyph.check, size: 15, color: colors.sand),
-                    const SizedBox(width: Spacing.xs),
-                    Flexible(
-                      child: Text(
-                        l10n.heroProofLine,
-                        style: type.label14.copyWith(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w500,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: colors.sand.withValues(alpha: 0.14),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colors.sand.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: Center(
+                            child: GlyphIcon(
+                              Glyph.check,
+                              size: 13,
+                              color: colors.sand,
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: Spacing.xs + 2),
+                        Flexible(
+                          child: Text(
+                            l10n.heroProofLine,
+                            style: type.label14.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (config.googlePlayUrl != null)
+                      PortfolioTextLink(
+                        label: l10n.heroProofLink,
+                        externalUri: config.googlePlayUrl,
+                        showArrow: true,
+                        dense: true,
                       ),
+                    PortfolioTextLink(
+                      label: l10n.workAllProjectsLink,
+                      onTap: onOpenAllProjects,
+                      showArrow: true,
+                      dense: true,
                     ),
                   ],
                 ),
-                if (config.googlePlayUrl != null)
-                  PortfolioTextLink(
-                    label: l10n.heroProofLink,
-                    externalUri: config.googlePlayUrl,
-                    showArrow: true,
-                  ),
-                PortfolioTextLink(
-                  label: l10n.workAllProjectsLink,
-                  onTap: onOpenAllProjects,
-                  showArrow: true,
-                ),
-              ],
+              ),
             ),
           );
 
@@ -316,16 +394,30 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
                       alignment: Alignment.center,
                       clipBehavior: Clip.none,
                       children: [
-                        // Subtle radial architectural halo behind device.
+                        // Dual-tone radial atelier halo shifting subtly per slide.
                         Positioned.fill(
                           child: IgnorePointer(
-                            child: DecoratedBox(
+                            child: AnimatedContainer(
+                              duration: reduced
+                                  ? Duration.zero
+                                  : MotionTokens.enter,
+                              curve: MotionTokens.decelerate,
                               decoration: BoxDecoration(
                                 gradient: RadialGradient(
+                                  center: Alignment(
+                                    _selected.isEven ? 0.15 : -0.15,
+                                    -0.1,
+                                  ),
+                                  radius: 0.95,
                                   colors: <Color>[
-                                    colors.nileLight.withValues(alpha: 0.14),
+                                    (_selected.isEven
+                                            ? colors.nileLight
+                                            : colors.sand)
+                                        .withValues(alpha: 0.22),
+                                    colors.nile.withValues(alpha: 0.10),
                                     Colors.transparent,
                                   ],
+                                  stops: const <double>[0.0, 0.48, 1.0],
                                 ),
                               ),
                             ),
@@ -340,7 +432,7 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
                           child: Transform.rotate(
                             angle: isRtl ? -0.09 : 0.09,
                             child: Opacity(
-                              opacity: 0.42,
+                              opacity: 0.45,
                               child: ExcludeSemantics(
                                 child: PhoneFrame(
                                   screenWidth: phoneWidth * 0.84,
@@ -372,6 +464,19 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
                                     ? Duration.zero
                                     : MotionTokens.base,
                                 switchInCurve: MotionTokens.decelerate,
+                                transitionBuilder: (child, animation) {
+                                  if (reduced) return child;
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.96,
+                                        end: 1.0,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  );
+                                },
                                 child: Image.asset(
                                   current.asset,
                                   key: ValueKey<String>(current.asset),
@@ -423,10 +528,63 @@ class _HeroInteractiveStageState extends State<_HeroInteractiveStage> {
                   ],
                 ),
               ),
+              const SizedBox(height: Spacing.sm),
+              Container(height: 1, color: colors.line),
+              const SizedBox(height: Spacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: Spacing.xs,
+                  runSpacing: Spacing.xs,
+                  children: const <Widget>[
+                    _StageCapabilityPill(
+                      label: LocalizedText(
+                        en: 'Offline-first',
+                        ar: 'يعمل بلا اتصال',
+                      ),
+                    ),
+                    _StageCapabilityPill(
+                      label: LocalizedText(
+                        en: 'Arabic RTL',
+                        ar: 'عربي RTL',
+                      ),
+                    ),
+                    _StageCapabilityPill(
+                      label: LocalizedText(en: 'Flutter', ar: 'Flutter'),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StageCapabilityPill extends StatelessWidget {
+  const _StageCapabilityPill({required this.label});
+
+  final LocalizedText label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.nightDeep.withValues(alpha: 0.65),
+        borderRadius: Radii.subtle,
+        border: Border.all(color: colors.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Text(
+          bidiIsolate(label.of(context)),
+          style: type.label12.copyWith(color: colors.textMuted),
+        ),
+      ),
     );
   }
 }
@@ -552,10 +710,11 @@ class _StackTicker extends StatelessWidget {
             stops: <double>[0, 0.08, 0.92, 1],
           ).createShader(bounds),
           child: Marquee(
+            gap: Spacing.lg,
             children: <Widget>[
-              for (final item in items) ...[
-                _TickerItem(label: item),
-                const SizedBox(width: Spacing.xxxl),
+              for (var i = 0; i < items.length; i++) ...[
+                _TickerItem(label: items[i], warmAccent: i.isOdd),
+                if (i + 1 < items.length) const SizedBox(width: Spacing.lg),
               ],
             ],
           ),
@@ -566,30 +725,50 @@ class _StackTicker extends StatelessWidget {
 }
 
 class _TickerItem extends StatelessWidget {
-  const _TickerItem({required this.label});
+  const _TickerItem({required this.label, this.warmAccent = false});
 
   final String label;
+  final bool warmAccent;
 
   @override
   Widget build(BuildContext context) {
     final colors = PortfolioColors.of(context);
     final type = PortfolioTypography.of(context);
+    final dotColor = warmAccent ? colors.sand : colors.nileLight;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 5,
-          height: 5,
-          transform: Matrix4.rotationZ(0.7854),
-          color: colors.nileLight.withValues(alpha: 0.8),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.nightRaised.withValues(alpha: 0.65),
+        borderRadius: Radii.pill,
+        border: Border.all(color: colors.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 5,
+              height: 5,
+              transform: Matrix4.rotationZ(0.7854),
+              decoration: BoxDecoration(
+                color: dotColor.withValues(alpha: 0.9),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: dotColor.withValues(alpha: 0.55),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Text(
+              bidiIsolate(label),
+              style: type.label14.copyWith(color: colors.textSecondary),
+            ),
+          ],
         ),
-        const SizedBox(width: Spacing.sm),
-        Text(
-          bidiIsolate(label),
-          style: type.label14.copyWith(color: colors.textSecondary),
-        ),
-      ],
+      ),
     );
   }
 }

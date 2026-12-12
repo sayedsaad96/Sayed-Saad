@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:sayed_saad_portfolio/app/router/app_base_path.dart';
@@ -156,7 +157,14 @@ class _ExpertiseMatrixCell extends StatefulWidget {
 }
 
 class _ExpertiseMatrixCellState extends State<_ExpertiseMatrixCell> {
+  final ValueNotifier<Offset?> _pointer = ValueNotifier<Offset?>(null);
   bool _hovered = false;
+
+  @override
+  void dispose() {
+    _pointer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -178,11 +186,36 @@ class _ExpertiseMatrixCellState extends State<_ExpertiseMatrixCell> {
             color: _hovered ? colors.sand : colors.textMuted,
           ),
         ),
-        AnimatedScale(
-          scale: (!reduced && _hovered) ? 1.06 : 1.0,
+        AnimatedContainer(
           duration: duration,
           curve: MotionTokens.easeOut,
-          child: LineGlyphIcon(widget.glyph, size: widget.wide ? 52 : 44),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: _hovered
+                ? colors.nileLight.withValues(alpha: 0.12)
+                : colors.nightDeep.withValues(alpha: 0.7),
+            borderRadius: Radii.control,
+            border: Border.all(
+              color: _hovered
+                  ? colors.nileLight.withValues(alpha: 0.45)
+                  : colors.line,
+            ),
+            boxShadow: (!reduced && _hovered)
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: colors.nileLight.withValues(alpha: 0.18),
+                      blurRadius: 18,
+                      spreadRadius: -4,
+                    ),
+                  ]
+                : const <BoxShadow>[],
+          ),
+          child: AnimatedScale(
+            scale: (!reduced && _hovered) ? 1.06 : 1.0,
+            duration: duration,
+            curve: MotionTokens.easeOut,
+            child: LineGlyphIcon(widget.glyph, size: widget.wide ? 42 : 36),
+          ),
         ),
       ],
     );
@@ -212,14 +245,17 @@ class _ExpertiseMatrixCellState extends State<_ExpertiseMatrixCell> {
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
+      onHover: (event) => _pointer.value = event.localPosition,
+      onExit: (_) {
+        setState(() => _hovered = false);
+        _pointer.value = null;
+      },
       child: AnimatedContainer(
         duration: duration,
         curve: MotionTokens.easeOut,
-        padding: const EdgeInsets.all(Spacing.xl),
         decoration: BoxDecoration(
           color: _hovered
-              ? colors.surface.withValues(alpha: 0.55)
+              ? colors.surface.withValues(alpha: 0.65)
               : Colors.transparent,
           border: Border(
             bottom: widget.hasBottomBorder
@@ -233,33 +269,73 @@ class _ExpertiseMatrixCellState extends State<_ExpertiseMatrixCell> {
                 : BorderSide.none,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
+        child: CustomPaint(
+          painter: !reduced
+              ? _CellSpotlightPainter(
+                  pointer: _pointer,
+                  color: colors.nileLight,
+                )
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.xl),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                headerRow,
-                const SizedBox(height: Spacing.md),
-                claim,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    headerRow,
+                    const SizedBox(height: Spacing.md),
+                    claim,
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.lg),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PortfolioTextLink(
+                      label:
+                          '${l10n.expertiseDemonstratedIn}: ${group.projectTitle.of(context)}',
+                      onTap: () =>
+                          context.pushApp('/work/${group.projectSlug}'),
+                      showArrow: true,
+                    ),
+                  ),
+                ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.lg),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PortfolioTextLink(
-                  label:
-                      '${l10n.expertiseDemonstratedIn}: ${group.projectTitle.of(context)}',
-                  onTap: () => context.pushApp('/work/${group.projectSlug}'),
-                  showArrow: true,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _CellSpotlightPainter extends CustomPainter {
+  _CellSpotlightPainter({required this.pointer, required this.color})
+    : super(repaint: pointer);
+
+  final ValueListenable<Offset?> pointer;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = pointer.value;
+    if (center == null || size.isEmpty) return;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[
+            color.withValues(alpha: 0.08),
+            color.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: 220)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CellSpotlightPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

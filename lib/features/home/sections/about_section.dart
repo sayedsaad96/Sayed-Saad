@@ -50,19 +50,40 @@ class AboutSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsetsDirectional.only(start: Spacing.md),
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(
-                      start: BorderSide(
-                        color: colors.sand.withValues(alpha: 0.85),
-                        width: 2,
-                      ),
-                    ),
+                AtelierPlate(
+                  borderRadius: Radii.card,
+                  backgroundColor: colors.nightRaised.withValues(alpha: 0.85),
+                  borderColor: colors.lineStrong,
+                  accentColor: colors.sand,
+                  spotlight: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.lg,
+                    vertical: Spacing.md,
                   ),
-                  child: Text(
-                    l10n.heroBrandStatement,
-                    style: type.heading24.copyWith(color: colors.textPrimary),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 3,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          borderRadius: Radii.pill,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[colors.sand, colors.nileLight],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.md),
+                      Expanded(
+                        child: Text(
+                          l10n.heroBrandStatement,
+                          style: type.heading24.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: Spacing.lg),
@@ -204,91 +225,157 @@ class _IdentityMonograph extends StatelessWidget {
   }
 }
 
-/// Architectural portrait frame with warm emerald-obsidian calibration gradient
-/// and corner crosshair ticks.
-class _PortraitFrame extends StatelessWidget {
+/// Architectural portrait frame with warm emerald-obsidian calibration gradient,
+/// subtle hover micro-zoom, corner crosshair ticks, and ambient back-glow.
+class _PortraitFrame extends StatefulWidget {
   const _PortraitFrame({required this.semanticLabel});
 
   final String semanticLabel;
 
   @override
+  State<_PortraitFrame> createState() => _PortraitFrameState();
+}
+
+class _PortraitFrameState extends State<_PortraitFrame> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = PortfolioColors.of(context);
+    final type = PortfolioTypography.of(context);
+    final reduced = motionReduced(context);
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return Semantics(
       image: true,
-      label: semanticLabel,
+      label: widget.semanticLabel,
       excludeSemantics: true,
-      child: CustomPaint(
-        foregroundPainter: _CornerTicksPainter(
-          color: colors.sand.withValues(alpha: 0.75),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: colors.nightDeep,
-            borderRadius: Radii.control,
-            border: Border.all(color: colors.lineStrong),
-            boxShadow: PortfolioShadows.card(colors),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: CustomPaint(
+          foregroundPainter: _CornerTicksPainter(
+            color: colors.sand.withValues(alpha: _hovered ? 0.95 : 0.78),
           ),
-          child: ClipRRect(
-            borderRadius: Radii.control,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final logicalWidth = constraints.maxWidth.isFinite
-                    ? constraints.maxWidth
-                    : 360.0;
-                final cacheWidth = (logicalWidth * dpr).round().clamp(240, 703);
+          child: AnimatedContainer(
+            duration: reduced ? Duration.zero : MotionTokens.base,
+            curve: MotionTokens.easeOut,
+            decoration: BoxDecoration(
+              color: colors.nightDeep,
+              borderRadius: Radii.control,
+              border: Border.all(
+                color: _hovered
+                    ? colors.nileLight.withValues(alpha: 0.45)
+                    : colors.lineStrong,
+              ),
+              boxShadow: PortfolioShadows.card(
+                colors,
+                hovered: _hovered && !reduced,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: Radii.control,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final logicalWidth = constraints.maxWidth.isFinite
+                      ? constraints.maxWidth
+                      : 360.0;
+                  final cacheWidth = (logicalWidth * dpr).round().clamp(
+                    240,
+                    703,
+                  );
 
-                return AspectRatio(
-                  aspectRatio: 1.0,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        profilePortraitAsset,
-                        fit: BoxFit.cover,
-                        alignment: const Alignment(0, -0.22),
-                        filterQuality: FilterQuality.medium,
-                        cacheWidth: cacheWidth,
-                        gaplessPlayback: true,
-                      ),
-                      // Subtle edge vignette integrates the studio photo
-                      // cleanly into the obsidian-emerald ground.
-                      IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: RadialGradient(
-                              center: const Alignment(0, -0.2),
-                              radius: 0.92,
-                              colors: <Color>[
-                                Colors.transparent,
-                                colors.nightDeep.withValues(alpha: 0.62),
-                              ],
-                              stops: const <double>[0.52, 1.0],
+                  return AspectRatio(
+                    aspectRatio: 1.0,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AnimatedScale(
+                          scale: (!reduced && _hovered) ? 1.03 : 1.0,
+                          duration: reduced ? Duration.zero : MotionTokens.enter,
+                          curve: MotionTokens.decelerate,
+                          child: Image.asset(
+                            profilePortraitAsset,
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0, -0.22),
+                            filterQuality: FilterQuality.medium,
+                            cacheWidth: cacheWidth,
+                            gaplessPlayback: true,
+                          ),
+                        ),
+                        // Subtle edge vignette integrates the studio photo
+                        // cleanly into the obsidian-teal ground.
+                        IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: const Alignment(0, -0.2),
+                                radius: 0.92,
+                                colors: <Color>[
+                                  Colors.transparent,
+                                  colors.nightDeep.withValues(alpha: 0.62),
+                                ],
+                                stops: const <double>[0.52, 1.0],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              stops: const <double>[0.58, 1.0],
-                              colors: <Color>[
-                                Colors.transparent,
-                                colors.nightDeep.withValues(alpha: 0.72),
-                              ],
+                        IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                stops: const <double>[0.58, 1.0],
+                                colors: <Color>[
+                                  Colors.transparent,
+                                  colors.nightDeep.withValues(alpha: 0.78),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                        PositionedDirectional(
+                          bottom: Spacing.md,
+                          start: Spacing.md,
+                          child: ExcludeSemantics(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.nightDeep.withValues(alpha: 0.82),
+                                borderRadius: Radii.pill,
+                                border: Border.all(color: colors.lineStrong),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Spacing.sm,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    PulsingBeacon(
+                                      color: colors.nileLight,
+                                      size: 5,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${l10n.siteLocationCairo} · ${bidiIsolate('30.04° N')}',
+                                      style: type.telemetry(
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

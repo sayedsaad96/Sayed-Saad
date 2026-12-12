@@ -119,14 +119,37 @@ class _AuroraPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = ground);
 
-    // Subtle architectural coordinate lattice drawn behind atmospheric light.
+    // Radially masked architectural coordinate lattice so grid lines fade
+    // gently toward the viewport edges rather than looking rigid.
     const gridSpacing = 72.0;
+    final latticeCenter = Offset(size.width * 0.65, size.height * 0.38);
+    final latticeRadius = size.longestSide * 0.68;
+
     final gridPaint = Paint()
-      ..color = const Color(0x09F4F3EC)
-      ..strokeWidth = 1;
+      ..color = const Color(0x0BE8F4F5)
+      ..strokeWidth = 1
+      ..shader = RadialGradient(
+        colors: const <Color>[
+          Color(0x0EE8F4F5),
+          Color(0x07E8F4F5),
+          Color(0x00E8F4F5),
+        ],
+        stops: const <double>[0.0, 0.55, 1.0],
+      ).createShader(
+        Rect.fromCircle(center: latticeCenter, radius: latticeRadius),
+      );
     final crossPaint = Paint()
-      ..color = const Color(0x16F4F3EC)
-      ..strokeWidth = 1;
+      ..strokeWidth = 1
+      ..shader = RadialGradient(
+        colors: const <Color>[
+          Color(0x225EEAD4),
+          Color(0x10E8C58E),
+          Color(0x00E8F4F5),
+        ],
+        stops: const <double>[0.0, 0.55, 1.0],
+      ).createShader(
+        Rect.fromCircle(center: latticeCenter, radius: latticeRadius),
+      );
     for (double x = gridSpacing; x < size.width; x += gridSpacing) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
@@ -137,8 +160,8 @@ class _AuroraPainter extends CustomPainter {
     for (double x = gridSpacing * 2; x < size.width; x += gridSpacing * 2) {
       for (double y = gridSpacing * 2; y < size.height; y += gridSpacing * 2) {
         canvas
-          ..drawLine(Offset(x - 3, y), Offset(x + 3, y), crossPaint)
-          ..drawLine(Offset(x, y - 3), Offset(x, y + 3), crossPaint);
+          ..drawLine(Offset(x - 3.5, y), Offset(x + 3.5, y), crossPaint)
+          ..drawLine(Offset(x, y - 3.5), Offset(x, y + 3.5), crossPaint);
       }
     }
 
@@ -158,23 +181,23 @@ class _AuroraPainter extends CustomPainter {
       );
     }
 
-    // Nile spotlight behind the visual showcase, upper end.
+    // Luminous Nile mint spotlight behind the visual showcase, upper end.
     pool(
       Offset(
         size.width * (0.74 + 0.06 * math.sin(angle)),
-        size.height * (0.24 + 0.05 * math.cos(angle)),
+        size.height * (0.22 + 0.05 * math.cos(angle)),
       ),
-      size.longestSide * 0.52,
-      glow.withValues(alpha: 0.17),
+      size.longestSide * 0.54,
+      glow.withValues(alpha: 0.22),
     );
-    // Warm sand pool low on the other side.
+    // Warm champagne gold pool low on the opposite diagonal.
     pool(
       Offset(
         size.width * (0.16 + 0.05 * math.cos(angle)),
-        size.height * (0.74 + 0.06 * math.sin(angle)),
+        size.height * (0.76 + 0.06 * math.sin(angle)),
       ),
-      size.longestSide * 0.46,
-      warmth.withValues(alpha: 0.10),
+      size.longestSide * 0.48,
+      warmth.withValues(alpha: 0.14),
     );
     // Deep teal wash anchoring the bottom edge.
     pool(
@@ -182,8 +205,17 @@ class _AuroraPainter extends CustomPainter {
         size.width * (0.52 + 0.10 * math.sin(angle / 2 + math.pi / 3)),
         size.height * (0.94 + 0.04 * math.cos(angle)),
       ),
-      size.longestSide * 0.50,
-      depth.withValues(alpha: 0.32),
+      size.longestSide * 0.52,
+      depth.withValues(alpha: 0.36),
+    );
+    // Subtle upper-start ambient breath for editorial headline balance.
+    pool(
+      Offset(
+        size.width * (0.22 + 0.04 * math.sin(angle + math.pi / 2)),
+        size.height * (0.18 + 0.04 * math.cos(angle + math.pi / 2)),
+      ),
+      size.longestSide * 0.36,
+      glow.withValues(alpha: 0.08),
     );
   }
 
@@ -246,4 +278,40 @@ class _GrainPainter extends CustomPainter {
   @override
   bool shouldRepaint(_GrainPainter oldDelegate) =>
       oldDelegate.opacity != opacity || oldDelegate.seed != seed;
+}
+
+/// Static radial atmospheric sheen for mid-page sections, giving solid bands
+/// directional lighting depth without adding continuous animation loops.
+class AmbientBandGlow extends StatelessWidget {
+  const AmbientBandGlow({
+    super.key,
+    required this.ground,
+    required this.child,
+    this.isRaised = false,
+  });
+
+  final Color ground;
+  final Widget child;
+  final bool isRaised;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PortfolioColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ground,
+        gradient: RadialGradient(
+          center: isRaised ? const Alignment(0.78, -0.82) : const Alignment(-0.72, -0.75),
+          radius: 1.15,
+          colors: <Color>[
+            (isRaised ? colors.nileLight : colors.sand).withValues(
+              alpha: isRaised ? 0.045 : 0.032,
+            ),
+            ground.withValues(alpha: 0),
+          ],
+        ),
+      ),
+      child: child,
+    );
+  }
 }

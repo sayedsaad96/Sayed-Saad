@@ -71,7 +71,7 @@ class SiteHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 2,
+            height: 2.5,
             width: double.infinity,
             child: Transform.scale(
               scaleX: scrollProgress.clamp(0.0, 1.0),
@@ -81,6 +81,12 @@ class SiteHeader extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [colors.nileLight, colors.sand],
                   ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: colors.nileLight.withValues(alpha: 0.45),
+                      blurRadius: 10,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -133,8 +139,17 @@ class SiteHeader extends StatelessWidget {
                                         ),
                                         child: DecoratedBox(
                                           decoration: BoxDecoration(
-                                            color: colors.nightDeep.withValues(
-                                              alpha: 0.88,
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: <Color>[
+                                                colors.nightRaised.withValues(
+                                                  alpha: 0.94,
+                                                ),
+                                                colors.nightDeep.withValues(
+                                                  alpha: 0.92,
+                                                ),
+                                              ],
                                             ),
                                             borderRadius: Radii.card,
                                             border: Border.all(
@@ -371,9 +386,9 @@ class _LocaleSwitch extends StatelessWidget {
         height: 40 + (growth - 1) * 20,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: colors.nightDeep.withValues(alpha: 0.65),
+          color: colors.nightDeep.withValues(alpha: 0.78),
           borderRadius: Radii.control,
-          border: Border.all(color: colors.line),
+          border: Border.all(color: colors.lineStrong),
         ),
         child: Stack(
           children: [
@@ -389,10 +404,17 @@ class _LocaleSwitch extends StatelessWidget {
                     widthFactor: 0.5,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.nileLight.withValues(alpha: 0.14),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: <Color>[
+                            colors.nileLight.withValues(alpha: 0.22),
+                            colors.nileLight.withValues(alpha: 0.10),
+                          ],
+                        ),
                         borderRadius: Radii.subtle,
                         border: Border.all(
-                          color: colors.nileLight.withValues(alpha: 0.45),
+                          color: colors.nileLight.withValues(alpha: 0.55),
                         ),
                       ),
                     ),

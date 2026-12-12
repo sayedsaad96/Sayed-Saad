@@ -24,38 +24,38 @@ abstract final class Palette {
   static const Color inkMuted = Color(0xFF4A554F);
 
   static const Color nile = Color(0xFF0E6E74);
-  static const Color nileLight = Color(0xFF8AD1D0);
-  static const Color sand = Color(0xFFCDBFA3);
+  static const Color nileLight = Color(0xFF5EEAD4);
+  static const Color sand = Color(0xFFE8C58E);
 
   static const Color error = Color(0xFFA23B2A);
   static const Color success = Color(0xFF1F6B4A);
-  static const Color errorOnForest = Color(0xFFF3B5A8);
-  static const Color successOnForest = Color(0xFF9EE3BE);
+  static const Color errorOnForest = Color(0xFFFCA5A5);
+  static const Color successOnForest = Color(0xFF6EE7B7);
 
-  // Cairo Architectural Atelier canvas: deep obsidian-emerald grounds, warm
-  // limestone hairlines, and crisp high-contrast inks.
-  static const Color night = Color(0xFF050E0B);
-  static const Color nightDeep = Color(0xFF030806);
-  static const Color nightRaised = Color(0xFF091511);
-  static const Color surface = Color(0xFF0E1F19);
-  static const Color surfaceHover = Color(0x14F4F3EC);
-  static const Color surfaceRaised = Color(0xFF132921);
-  static const Color line = Color(0x18F4F3EC);
-  static const Color lineStrong = Color(0x30F4F3EC);
-  static const Color textPrimary = Color(0xFFF4F3EC);
-  static const Color textSecondary = Color(0xFFC2D0C9);
-  static const Color textMuted = Color(0xFF98AEA4);
-  static const Color sandBright = Color(0xFFDDD0B6);
+  // Luminous Nile Atelier canvas: deep midnight obsidian-teal grounds, crisp
+  // alabaster hairlines, and jewel-lit high-contrast inks.
+  static const Color night = Color(0xFF071115);
+  static const Color nightDeep = Color(0xFF040A0D);
+  static const Color nightRaised = Color(0xFF0C1B21);
+  static const Color surface = Color(0xFF11252D);
+  static const Color surfaceHover = Color(0x1AE8F4F5);
+  static const Color surfaceRaised = Color(0xFF17323C);
+  static const Color line = Color(0x1AE8F4F5);
+  static const Color lineStrong = Color(0x36E8F4F5);
+  static const Color textPrimary = Color(0xFFF7F8F5);
+  static const Color textSecondary = Color(0xFFC5D5DA);
+  static const Color textMuted = Color(0xFF92AAB3);
+  static const Color sandBright = Color(0xFFF5D9A8);
 
-  // Curated dark atmospheric stage tints tuned to each project's real screens.
-  static const Color stageEmerald = Color(0xFF071A14);
-  static const Color stageSlate = Color(0xFF0A1620);
-  static const Color stageSage = Color(0xFF0D1914);
-  static const Color stageIndigo = Color(0xFF101324);
+  // Curated jewel-toned dark atmospheric stage tints tuned to each project's real screens.
+  static const Color stageEmerald = Color(0xFF071E1C);
+  static const Color stageSlate = Color(0xFF091928);
+  static const Color stageSage = Color(0xFF0B1F1B);
+  static const Color stageIndigo = Color(0xFF12152C);
 
-  /// Translucent plate fills for architectural containers.
-  static const Color cardBase = Color(0x0AF4F3EC);
-  static const Color cardHover = Color(0x14F4F3EC);
+  /// Translucent architectural glass fills for elevated plates and cards.
+  static const Color cardBase = Color(0xB80C1B21);
+  static const Color cardHover = Color(0xDE132932);
 }
 
 /// Semantic color extension exposed through `Theme.of(context)`.
@@ -293,38 +293,53 @@ abstract final class Radii {
   static const BorderRadius pill = BorderRadius.all(Radius.circular(full));
 }
 
-/// Tinted elevation for the dark canvas: deep black-green drop shadows with an
-/// optional Nile glow instead of muddy pure-black shadows.
+/// Hue-tinted obsidian elevation for the dark canvas: deep midnight shadows
+/// paired with luminous Nile mint and warm champagne gold hover halos.
 abstract final class PortfolioShadows {
+  static const Color _obsidianShadow = Color(0xFF020608);
+
   static List<BoxShadow> card(PortfolioColors colors, {bool hovered = false}) {
     return [
       BoxShadow(
-        color: Colors.black.withValues(alpha: hovered ? 0.52 : 0.36),
-        blurRadius: hovered ? 34 : 22,
-        offset: Offset(0, hovered ? 16 : 10),
+        color: _obsidianShadow.withValues(alpha: hovered ? 0.62 : 0.44),
+        blurRadius: hovered ? 38 : 24,
+        offset: Offset(0, hovered ? 18 : 10),
         spreadRadius: -6,
       ),
-      if (hovered)
+      if (hovered) ...[
         BoxShadow(
-          color: colors.nileLight.withValues(alpha: 0.10),
-          blurRadius: 30,
+          color: colors.nileLight.withValues(alpha: 0.14),
+          blurRadius: 34,
           spreadRadius: -10,
         ),
+        BoxShadow(
+          color: colors.sand.withValues(alpha: 0.08),
+          blurRadius: 24,
+          offset: const Offset(0, 6),
+          spreadRadius: -8,
+        ),
+      ],
     ];
   }
 
   static List<BoxShadow> device(PortfolioColors colors) {
     return [
       BoxShadow(
-        color: colors.nileLight.withValues(alpha: 0.18),
-        blurRadius: 72,
+        color: colors.nileLight.withValues(alpha: 0.22),
+        blurRadius: 76,
+        spreadRadius: -12,
+      ),
+      BoxShadow(
+        color: colors.sand.withValues(alpha: 0.10),
+        blurRadius: 56,
+        offset: const Offset(0, -8),
         spreadRadius: -14,
       ),
       BoxShadow(
-        color: Colors.black.withValues(alpha: 0.58),
-        blurRadius: 44,
-        offset: const Offset(0, 26),
-        spreadRadius: -12,
+        color: _obsidianShadow.withValues(alpha: 0.68),
+        blurRadius: 48,
+        offset: const Offset(0, 28),
+        spreadRadius: -10,
       ),
     ];
   }
@@ -332,9 +347,14 @@ abstract final class PortfolioShadows {
   static List<BoxShadow> floating(PortfolioColors colors) {
     return [
       BoxShadow(
-        color: Colors.black.withValues(alpha: 0.46),
-        blurRadius: 28,
-        offset: const Offset(0, 12),
+        color: _obsidianShadow.withValues(alpha: 0.56),
+        blurRadius: 32,
+        offset: const Offset(0, 14),
+        spreadRadius: -8,
+      ),
+      BoxShadow(
+        color: colors.nileLight.withValues(alpha: 0.07),
+        blurRadius: 24,
         spreadRadius: -8,
       ),
     ];

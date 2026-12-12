@@ -63,43 +63,69 @@ class _PortfolioButtonState extends State<PortfolioButton> {
     final filled = widget.variant == PortfolioButtonVariant.primary;
     final large = widget.size == PortfolioButtonSize.large;
 
-    final background = !enabled
-        ? colors.line
-        : (filled ? colors.sand : Colors.transparent);
     final foreground = !enabled
         ? colors.textMuted
         : (filled ? colors.night : colors.textPrimary);
     final border = !enabled
         ? colors.line
         : (filled ? colors.sand : colors.lineStrong);
-    final hoverBackground = filled
-        ? Palette.sandBright
-        : const Color(0x14F4F3EC);
     final hoverBorder = filled
-        ? hoverBackground
-        : colors.nileLight.withValues(alpha: 0.75);
+        ? Palette.sandBright
+        : colors.nileLight.withValues(alpha: 0.85);
     final arrowShift = (!reduced && _hovered && enabled) ? 4.0 : 0.0;
+    final lift = (!reduced && _hovered && enabled) ? (filled ? -2.0 : -1.5) : 0.0;
 
     final Widget content = AnimatedContainer(
       duration: duration,
       curve: MotionTokens.easeOut,
+      transform: Matrix4.translationValues(0, lift, 0),
       padding: EdgeInsets.symmetric(
         horizontal: large ? Spacing.xl : Spacing.lg,
         vertical: large ? 15 : 12,
       ),
       decoration: BoxDecoration(
-        color: (_hovered && enabled) ? hoverBackground : background,
+        color: !enabled
+            ? colors.line
+            : (filled
+                  ? null
+                  : (_hovered
+                        ? colors.surface.withValues(alpha: 0.88)
+                        : colors.nightRaised.withValues(alpha: 0.72))),
+        gradient: (enabled && filled)
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: _hovered
+                    ? <Color>[Palette.sandBright, colors.sand]
+                    : <Color>[
+                        Color.lerp(colors.sand, Palette.sandBright, 0.35)!,
+                        colors.sand,
+                      ],
+              )
+            : null,
         borderRadius: Radii.control,
         border: Border.all(color: (_hovered && enabled) ? hoverBorder : border),
-        boxShadow: (!reduced && _hovered && enabled && filled)
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: colors.sand.withValues(alpha: 0.20),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                  spreadRadius: -6,
-                ),
-              ]
+        boxShadow: (!reduced && enabled)
+            ? (filled
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: colors.sand.withValues(
+                          alpha: _hovered ? 0.32 : 0.12,
+                        ),
+                        blurRadius: _hovered ? 26 : 16,
+                        offset: Offset(0, _hovered ? 10 : 6),
+                        spreadRadius: -6,
+                      ),
+                    ]
+                  : (_hovered
+                        ? <BoxShadow>[
+                            BoxShadow(
+                              color: colors.nileLight.withValues(alpha: 0.16),
+                              blurRadius: 20,
+                              spreadRadius: -6,
+                            ),
+                          ]
+                        : const <BoxShadow>[]))
             : const <BoxShadow>[],
       ),
       foregroundDecoration: BoxDecoration(
@@ -243,9 +269,6 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
     final textColor = (widget.isActive || highlighted)
         ? colors.textPrimary
         : colors.textSecondary;
-    final underlineColor = widget.isActive
-        ? colors.nileLight
-        : colors.textPrimary;
     final arrowShift = (!reduced && _hovered) ? 4.0 : 0.0;
 
     final row = Row(
@@ -296,16 +319,29 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
             ),
             decoration: BoxDecoration(
               color: widget.isActive
-                  ? colors.nileLight.withValues(alpha: 0.14)
-                  : (_hovered ? const Color(0x0FF4F3EC) : Colors.transparent),
+                  ? colors.nileLight.withValues(alpha: 0.16)
+                  : (_hovered
+                        ? colors.surface.withValues(alpha: 0.65)
+                        : Colors.transparent),
               borderRadius: Radii.control,
               border: widget.outlined || widget.isActive
                   ? Border.all(
                       color: widget.isActive
-                          ? colors.nileLight.withValues(alpha: 0.45)
+                          ? colors.nileLight.withValues(alpha: 0.55)
                           : (_hovered ? colors.lineStrong : colors.line),
                     )
                   : null,
+              boxShadow: (!reduced && (widget.isActive || (_hovered && widget.outlined)))
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: colors.nileLight.withValues(
+                          alpha: widget.isActive ? 0.14 : 0.08,
+                        ),
+                        blurRadius: 16,
+                        spreadRadius: -6,
+                      ),
+                    ]
+                  : const <BoxShadow>[],
             ),
             child: row,
           )
@@ -328,7 +364,14 @@ class _PortfolioTextLinkState extends ConsumerState<PortfolioTextLink> {
                   alignment: AlignmentDirectional.centerStart,
                   child: child,
                 ),
-                child: Container(height: 1.5, color: underlineColor),
+                child: Container(
+                  height: 1.5,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: <Color>[colors.nileLight, colors.sand],
+                    ),
+                  ),
+                ),
               ),
             ],
           );

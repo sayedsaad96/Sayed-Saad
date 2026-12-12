@@ -219,6 +219,15 @@ class MonogramTile extends StatelessWidget {
           borderRadius: Radii.card,
           border: Border.all(color: colors.lineStrong),
           color: colors.nightDeep,
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 0.9,
+            colors: <Color>[
+              colors.nileLight.withValues(alpha: 0.14),
+              colors.nightDeep,
+            ],
+          ),
+          boxShadow: PortfolioShadows.card(colors),
         ),
         child: CustomPaint(
           painter: _HairlineGridPainter(color: colors.line),
@@ -257,9 +266,16 @@ class _HairlineGridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.longestSide * 0.6;
     final paint = Paint()
-      ..color = color.withValues(alpha: 0.75)
-      ..strokeWidth = 1;
+      ..strokeWidth = 1
+      ..shader = RadialGradient(
+        colors: <Color>[
+          color.withValues(alpha: 0.9),
+          color.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
     for (var i = 1; i < 4; i++) {
       final x = size.width * i / 4;
       final y = size.height * i / 4;
@@ -403,6 +419,14 @@ class FeaturedTaliaPlate extends StatelessWidget {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: Palette.stageEmerald,
+                      gradient: RadialGradient(
+                        center: const Alignment(0.15, -0.2),
+                        radius: 0.95,
+                        colors: <Color>[
+                          colors.nileLight.withValues(alpha: 0.14),
+                          Palette.stageEmerald,
+                        ],
+                      ),
                       border: Border(top: BorderSide(color: colors.line)),
                     ),
                     padding: EdgeInsets.all(pad),
@@ -423,6 +447,14 @@ class FeaturedTaliaPlate extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: Palette.stageEmerald,
+                        gradient: RadialGradient(
+                          center: const Alignment(0.0, -0.15),
+                          radius: 0.95,
+                          colors: <Color>[
+                            colors.nileLight.withValues(alpha: 0.15),
+                            Palette.stageEmerald,
+                          ],
+                        ),
                         border: BorderDirectional(
                           start: BorderSide(color: colors.line),
                         ),
@@ -492,6 +524,14 @@ class AnnexEditorialPlate extends StatelessWidget {
             final visualStage = Container(
               decoration: BoxDecoration(
                 color: Palette.stageSlate,
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.9,
+                  colors: <Color>[
+                    colors.nileLight.withValues(alpha: 0.14),
+                    Palette.stageSlate,
+                  ],
+                ),
                 border: expanded
                     ? BorderDirectional(end: BorderSide(color: colors.line))
                     : Border(bottom: BorderSide(color: colors.line)),
@@ -757,6 +797,14 @@ class SpreadProjectPlate extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: stageTint ?? Palette.stageSage,
+                      gradient: RadialGradient(
+                        center: Alignment.center,
+                        radius: 0.95,
+                        colors: <Color>[
+                          colors.nileLight.withValues(alpha: 0.12),
+                          stageTint ?? Palette.stageSage,
+                        ],
+                      ),
                       border: Border(bottom: BorderSide(color: colors.line)),
                     ),
                     child: Center(
@@ -912,6 +960,14 @@ class ProjectTile extends StatelessWidget {
       padding: const EdgeInsets.all(Spacing.md),
       decoration: BoxDecoration(
         color: stageTint ?? Palette.stageIndigo,
+        gradient: RadialGradient(
+          center: Alignment.center,
+          radius: 0.95,
+          colors: <Color>[
+            colors.nileLight.withValues(alpha: 0.12),
+            stageTint ?? Palette.stageIndigo,
+          ],
+        ),
         borderRadius: Radii.control,
         border: Border.all(color: colors.line),
       ),

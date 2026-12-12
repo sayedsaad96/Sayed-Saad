@@ -89,9 +89,34 @@ class SiteFooter extends ConsumerWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: colors.nightDeep,
-        border: Border(top: BorderSide(color: colors.line)),
+        gradient: RadialGradient(
+          center: const Alignment(-0.55, -0.75),
+          radius: 1.1,
+          colors: <Color>[
+            colors.nileLight.withValues(alpha: 0.05),
+            colors.nightDeep,
+          ],
+        ),
       ),
-      child: LayoutBuilder(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 1,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: <Color>[
+                  colors.line,
+                  colors.nileLight.withValues(alpha: 0.55),
+                  colors.sand.withValues(alpha: 0.45),
+                  colors.line,
+                ],
+                stops: const <double>[0.0, 0.35, 0.65, 1.0],
+              ),
+            ),
+          ),
+          LayoutBuilder(
         builder: (context, constraints) {
           final tier = LayoutTier.fromWidth(constraints.maxWidth);
           final compact = tier == LayoutTier.compact;
@@ -121,11 +146,23 @@ class SiteFooter extends ConsumerWidget {
                 runSpacing: Spacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    l10n.siteBrandName,
-                    style: type
-                        .responsiveDisplayLg(tier)
-                        .copyWith(color: colors.textPrimary),
+                  ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: (bounds) => LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: <Color>[colors.textPrimary, colors.nileLight],
+                      stops: const <double>[0.45, 1.0],
+                    ).createShader(
+                      bounds,
+                      textDirection: Directionality.of(context),
+                    ),
+                    child: Text(
+                      l10n.siteBrandName,
+                      style: type
+                          .responsiveDisplayLg(tier)
+                          .copyWith(color: colors.textPrimary),
+                    ),
                   ),
                   ExcludeSemantics(
                     child: Text(
@@ -233,6 +270,8 @@ class SiteFooter extends ConsumerWidget {
             ),
           );
         },
+          ),
+        ],
       ),
     );
   }
@@ -312,12 +351,21 @@ class _BackToTopButtonState extends State<_BackToTopButton> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: _hovered
-                          ? colors.nileLight.withValues(alpha: 0.14)
+                          ? colors.nileLight.withValues(alpha: 0.16)
                           : const Color(0x0CF4F3EC),
                       borderRadius: Radii.control,
                       border: Border.all(
                         color: _hovered ? colors.nileLight : colors.line,
                       ),
+                      boxShadow: (!reduced && _hovered)
+                          ? <BoxShadow>[
+                              BoxShadow(
+                                color: colors.nileLight.withValues(alpha: 0.20),
+                                blurRadius: 16,
+                                spreadRadius: -4,
+                              ),
+                            ]
+                          : const <BoxShadow>[],
                     ),
                     child: Center(
                       child: AnimatedContainer(

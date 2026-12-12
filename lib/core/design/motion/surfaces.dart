@@ -22,6 +22,7 @@ class InteractiveCardSurface extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.backgroundColor,
     this.hoverBackgroundColor,
+    this.accentColor,
     this.onTap,
     this.enableLift = true,
     this.spotlight = true,
@@ -32,6 +33,7 @@ class InteractiveCardSurface extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final Color? backgroundColor;
   final Color? hoverBackgroundColor;
+  final Color? accentColor;
   final VoidCallback? onTap;
   final bool enableLift;
   final bool spotlight;
@@ -69,6 +71,8 @@ class _InteractiveCardSurfaceState extends State<InteractiveCardSurface> {
     final lift = (!reduced && widget.enableLift && _hovered) ? -4.0 : 0.0;
     final scale = (!reduced && _pressed) ? 0.988 : 1.0;
 
+    final accent = widget.accentColor ?? colors.nileLight;
+
     Widget content = AnimatedContainer(
       duration: reduced ? Duration.zero : MotionTokens.base,
       curve: MotionTokens.easeOut,
@@ -80,15 +84,26 @@ class _InteractiveCardSurfaceState extends State<InteractiveCardSurface> {
             ? (widget.hoverBackgroundColor ?? Palette.cardHover)
             : (widget.backgroundColor ?? Palette.cardBase),
         borderRadius: radius,
-        border: Border.all(color: _hovered ? colors.lineStrong : colors.line),
+        border: Border.all(
+          color: _hovered ? colors.lineStrong : colors.line,
+        ),
         boxShadow: PortfolioShadows.card(colors, hovered: _hovered && !reduced),
       ),
       child: CustomPaint(
+        painter: (!reduced && widget.spotlight)
+            ? _SpotlightWashPainter(
+                pointer: _pointer,
+                radius: radius,
+                color: accent,
+              )
+            : null,
         foregroundPainter: (!reduced && widget.spotlight)
             ? _SpotlightBorderPainter(
                 pointer: _pointer,
                 radius: radius,
-                color: colors.nileLight,
+                color: accent,
+                secondaryColor: colors.sand,
+                topSheen: colors.textPrimary,
               )
             : null,
         child: Padding(padding: widget.padding, child: widget.child),
@@ -123,9 +138,9 @@ class _InteractiveCardSurfaceState extends State<InteractiveCardSurface> {
   }
 }
 
-/// Rounded border segment that glows where the cursor is and fades out.
-class _SpotlightBorderPainter extends CustomPainter {
-  _SpotlightBorderPainter({
+/// Soft radial cursor illumination wash painted on the surface background.
+class _SpotlightWashPainter extends CustomPainter {
+  _SpotlightWashPainter({
     required this.pointer,
     required this.radius,
     required this.color,
@@ -139,18 +154,93 @@ class _SpotlightBorderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = pointer.value;
     if (center == null || size.isEmpty) return;
+    final rrect = radius.toRRect(Offset.zero & size);
+    canvas
+      ..save()
+      ..clipRRect(rrect)
+      ..drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = RadialGradient(
+            colors: <Color>[
+              color.withValues(alpha: 0.085),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: center, radius: 240)),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_SpotlightWashPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
+}
+
+/// Rounded border segment that glows with a dual-tone Nile/champagne halo
+/// under the cursor, plus a subtle 1px top-edge glass specular sheen.
+class _SpotlightBorderPainter extends CustomPainter {
+  _SpotlightBorderPainter({
+    required this.pointer,
+    required this.radius,
+    required this.color,
+    required this.secondaryColor,
+    required this.topSheen,
+  }) : super(repaint: pointer);
+
+  final ValueListenable<Offset?> pointer;
+  final BorderRadius radius;
+  final Color color;
+  final Color secondaryColor;
+  final Color topSheen;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rrect = radius.toRRect(Offset.zero & size);
+
+    // Crisp 1px top-edge glass sheen across the top horizontal edge.
+    final topInset = math.min(radius.topLeft.x, size.width * 0.25);
+    final topEnd = size.width - math.min(radius.topRight.x, size.width * 0.25);
+    if (topEnd > topInset) {
+      final sheenPaint = Paint()
+        ..strokeWidth = 1.0
+        ..shader = LinearGradient(
+          colors: <Color>[
+            topSheen.withValues(alpha: 0),
+            topSheen.withValues(alpha: 0.16),
+            topSheen.withValues(alpha: 0),
+          ],
+          stops: const <double>[0, 0.5, 1],
+        ).createShader(Rect.fromLTWH(topInset, 0, topEnd - topInset, 2));
+      canvas.drawLine(
+        Offset(topInset, 0.5),
+        Offset(topEnd, 0.5),
+        sheenPaint,
+      );
+    }
+
+    final center = pointer.value;
+    if (center == null) return;
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.4
       ..shader = RadialGradient(
-        colors: [color.withValues(alpha: 0.8), color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: center, radius: 200));
-    canvas.drawRRect(radius.toRRect(Offset.zero & size), paint);
+        colors: <Color>[
+          color.withValues(alpha: 0.90),
+          secondaryColor.withValues(alpha: 0.36),
+          color.withValues(alpha: 0),
+        ],
+        stops: const <double>[0.0, 0.45, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: 220));
+    canvas.drawRRect(rrect, paint);
   }
 
   @override
   bool shouldRepaint(_SpotlightBorderPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
+      oldDelegate.color != color ||
+      oldDelegate.secondaryColor != secondaryColor ||
+      oldDelegate.topSheen != topSheen ||
+      oldDelegate.radius != radius;
 }
 
 /// Frosted panel: backdrop blur, a hairline edge and a faint top-lit gradient.
@@ -205,6 +295,7 @@ class AtelierPlate extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.backgroundColor,
     this.borderColor,
+    this.accentColor,
     this.spotlight = false,
   });
 
@@ -213,6 +304,7 @@ class AtelierPlate extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final Color? backgroundColor;
   final Color? borderColor;
+  final Color? accentColor;
   final bool spotlight;
 
   @override
@@ -233,6 +325,7 @@ class _AtelierPlateState extends State<AtelierPlate> {
     final colors = PortfolioColors.of(context);
     final reduced = motionReduced(context);
     final activeSpotlight = widget.spotlight && !reduced;
+    final accent = widget.accentColor ?? colors.nileLight;
 
     final box = DecoratedBox(
       decoration: BoxDecoration(
@@ -241,11 +334,20 @@ class _AtelierPlateState extends State<AtelierPlate> {
         border: Border.all(color: widget.borderColor ?? colors.line),
       ),
       child: CustomPaint(
+        painter: activeSpotlight
+            ? _SpotlightWashPainter(
+                pointer: _pointer,
+                radius: widget.borderRadius,
+                color: accent,
+              )
+            : null,
         foregroundPainter: activeSpotlight
             ? _SpotlightBorderPainter(
                 pointer: _pointer,
                 radius: widget.borderRadius,
-                color: colors.nileLight,
+                color: accent,
+                secondaryColor: colors.sand,
+                topSheen: colors.textPrimary,
               )
             : null,
         child: Padding(padding: widget.padding, child: widget.child),

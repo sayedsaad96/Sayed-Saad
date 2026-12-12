@@ -98,35 +98,48 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
     final copied = _copiedChannels.contains(channelId);
 
     return <Widget>[
-      Text(heading, style: caption),
-      const SizedBox(height: Spacing.xs),
-      // Keep the contact value on one line by scaling down inside narrow
-      // columns instead of breaking mid-address or mid-number.
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: PortfolioTextLink(
-          label: bidiIsolate(displayValue),
-          externalUri: uri,
-          textStyle: type.lead20,
-          showArrow: true,
-          semanticLabel: linkSemanticLabel,
+      AtelierPlate(
+        borderRadius: Radii.card,
+        backgroundColor: colors.nightRaised.withValues(alpha: 0.85),
+        borderColor: copied
+            ? colors.successOnForest.withValues(alpha: 0.6)
+            : colors.lineStrong,
+        accentColor: copied ? colors.successOnForest : colors.nileLight,
+        spotlight: true,
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(heading, style: caption),
+            const SizedBox(height: Spacing.xs),
+            // Keep the contact value on one line by scaling down inside narrow
+            // columns instead of breaking mid-address or mid-number.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: PortfolioTextLink(
+                label: bidiIsolate(displayValue),
+                externalUri: uri,
+                textStyle: type.lead20,
+                showArrow: true,
+                semanticLabel: linkSemanticLabel,
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            PortfolioButton(
+              label: copied ? copiedLabel : copyLabel,
+              variant: PortfolioButtonVariant.secondary,
+              leading: GlyphIcon(
+                copied ? Glyph.check : Glyph.copy,
+                size: 18,
+                color: copied ? colors.successOnForest : colors.textPrimary,
+              ),
+              onPressed: () => _copyChannelValue(channelId, displayValue),
+            ),
+          ],
         ),
       ),
-      const SizedBox(height: Spacing.sm),
-      PortfolioButton(
-        label: copied ? copiedLabel : copyLabel,
-        variant: PortfolioButtonVariant.secondary,
-        leading: GlyphIcon(
-          copied ? Glyph.check : Glyph.copy,
-          size: 18,
-          color: colors.textPrimary,
-        ),
-        onPressed: () => _copyChannelValue(channelId, displayValue),
-      ),
-      const SizedBox(height: Spacing.lg),
-      Container(height: 1, color: colors.line),
-      const SizedBox(height: Spacing.lg),
+      const SizedBox(height: Spacing.md),
     ];
   }
 
@@ -334,20 +347,28 @@ class _ContactSectionState extends ConsumerState<ContactSection> {
             ? Spacing.lg
             : Spacing.xl;
 
-        return Container(
+        return AtelierPlate(
+          borderRadius: Radii.panel,
+          backgroundColor: colors.nightRaised.withValues(alpha: 0.92),
+          borderColor: colors.lineStrong,
+          accentColor: colors.sand,
+          spotlight: true,
           padding: EdgeInsets.all(pad),
-          decoration: BoxDecoration(
-            color: colors.nightRaised,
-            borderRadius: Radii.panel,
-            border: Border.all(color: colors.lineStrong),
-            boxShadow: PortfolioShadows.card(colors),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(width: 24, height: 2, color: colors.sand),
+                  Container(
+                    width: 24,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      borderRadius: Radii.pill,
+                      gradient: LinearGradient(
+                        colors: <Color>[colors.sand, colors.nileLight],
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: Spacing.sm),
                   Text(
                     '06 / ${l10n.contactFormTitle}',
@@ -846,9 +867,18 @@ class _TypeChipState extends State<_TypeChip> {
                 borderRadius: Radii.subtle,
                 border: Border.all(
                   color: widget.selected
-                      ? colors.nileLight.withValues(alpha: 0.6)
+                      ? colors.nileLight.withValues(alpha: 0.72)
                       : Colors.transparent,
                 ),
+                boxShadow: (!reduced && widget.selected && widget.enabled)
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: colors.nileLight.withValues(alpha: 0.16),
+                          blurRadius: 12,
+                          spreadRadius: -4,
+                        ),
+                      ]
+                    : const <BoxShadow>[],
               ),
               foregroundDecoration: BoxDecoration(
                 borderRadius: Radii.subtle,

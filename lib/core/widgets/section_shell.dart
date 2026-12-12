@@ -94,7 +94,11 @@ class SectionShell extends StatelessWidget {
 
     final Widget band;
     if (surface != SectionSurface.stage) {
-      band = Container(color: ground, child: body);
+      band = AmbientBandGlow(
+        ground: ground,
+        isRaised: surface == SectionSurface.nightRaised,
+        child: body,
+      );
     } else {
       band = Stack(
         children: [
@@ -207,20 +211,49 @@ class SectionHeader extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(height: 1, color: colors.line),
+            DrawnLine(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: <Color>[
+                  colors.nileLight.withValues(alpha: 0.55),
+                  colors.lineStrong,
+                  colors.line.withValues(alpha: 0.25),
+                ],
+                stops: const <double>[0.0, 0.35, 1.0],
+              ),
+            ),
             const SizedBox(height: Spacing.lg),
             Row(
               children: [
                 if (indexLabel case final index?) ...[
-                  Text(index, style: type.telemetry(color: colors.sand)),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.nightDeep.withValues(alpha: 0.8),
+                      borderRadius: Radii.subtle,
+                      border: Border.all(
+                        color: colors.sand.withValues(alpha: 0.42),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        index,
+                        style: type.telemetry(color: colors.sand),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: Spacing.sm),
-                  Container(width: 24, height: 1, color: colors.lineStrong),
+                  Container(width: 18, height: 1, color: colors.lineStrong),
                   const SizedBox(width: Spacing.sm),
                 ] else ...[
                   Container(
                     width: 20,
-                    height: 1,
-                    color: colors.nileLight.withValues(alpha: 0.7),
+                    height: 1.5,
+                    color: colors.nileLight.withValues(alpha: 0.8),
                   ),
                   const SizedBox(width: Spacing.sm),
                 ],

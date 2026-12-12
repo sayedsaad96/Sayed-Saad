@@ -319,16 +319,32 @@ class _FilterTabState extends State<_FilterTab> {
               ),
               decoration: BoxDecoration(
                 color: widget.selected
-                    ? colors.sand
+                    ? null
                     : (_hovered
                           ? colors.surface
-                          : colors.nightDeep.withValues(alpha: 0.65)),
+                          : colors.nightDeep.withValues(alpha: 0.72)),
+                gradient: widget.selected
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: <Color>[Palette.sandBright, colors.sand],
+                      )
+                    : null,
                 borderRadius: Radii.control,
                 border: Border.all(
                   color: widget.selected
-                      ? colors.sand
+                      ? Palette.sandBright
                       : (_hovered ? colors.lineStrong : colors.line),
                 ),
+                boxShadow: (!reduced && widget.selected)
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: colors.sand.withValues(alpha: 0.24),
+                          blurRadius: 16,
+                          spreadRadius: -4,
+                        ),
+                      ]
+                    : const <BoxShadow>[],
               ),
               foregroundDecoration: BoxDecoration(
                 borderRadius: Radii.control,
@@ -385,7 +401,16 @@ class _GroupHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(height: 1, color: colors.line),
+        DrawnLine(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd,
+            colors: <Color>[
+              colors.nileLight.withValues(alpha: 0.45),
+              colors.line,
+            ],
+          ),
+        ),
         const SizedBox(height: Spacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

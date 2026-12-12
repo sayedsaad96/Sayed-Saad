@@ -450,6 +450,8 @@ class _FlagshipSummary extends StatelessWidget {
       borderRadius: Radii.card,
       backgroundColor: colors.nightRaised,
       borderColor: colors.lineStrong,
+      accentColor: colors.sand,
+      spotlight: true,
       padding: const EdgeInsets.all(Spacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,17 +584,37 @@ class _CaseStudyInteractiveStageState
             ],
           ),
           const SizedBox(height: Spacing.md),
-          InteractiveDeviceFrame(
-            child: PhoneFrame(
-              screenWidth: phoneWidth,
-              screenHeight: phoneHeight,
-              semanticLabel: current.caption.of(context),
-              child: AnimatedSwitcher(
-                duration: reduced ? Duration.zero : MotionTokens.base,
-                switchInCurve: MotionTokens.decelerate,
-                child: buildScreen(current, useHero: safeIndex == 0),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        radius: 0.85,
+                        colors: <Color>[
+                          colors.nileLight.withValues(alpha: 0.16),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              InteractiveDeviceFrame(
+                child: PhoneFrame(
+                  screenWidth: phoneWidth,
+                  screenHeight: phoneHeight,
+                  semanticLabel: current.caption.of(context),
+                  child: AnimatedSwitcher(
+                    duration: reduced ? Duration.zero : MotionTokens.base,
+                    switchInCurve: MotionTokens.decelerate,
+                    child: buildScreen(current, useHero: safeIndex == 0),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Spacing.md),
           Semantics(
@@ -817,6 +839,8 @@ class _EngineeringDecisionsLedger extends StatelessWidget {
           borderRadius: Radii.card,
           backgroundColor: colors.nightRaised,
           borderColor: colors.lineStrong,
+          accentColor: colors.sand,
+          spotlight: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -949,7 +973,8 @@ class _CaseStudyCta extends StatelessWidget {
     return AtelierPlate(
       borderRadius: Radii.panel,
       backgroundColor: colors.nightRaised,
-      borderColor: colors.sand.withValues(alpha: 0.38),
+      borderColor: colors.sand.withValues(alpha: 0.45),
+      accentColor: colors.sand,
       spotlight: true,
       padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
@@ -1044,6 +1069,7 @@ class _CaseStudyFacts extends StatelessWidget {
       borderRadius: Radii.panel,
       backgroundColor: colors.nightRaised,
       borderColor: colors.lineStrong,
+      spotlight: true,
       padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
